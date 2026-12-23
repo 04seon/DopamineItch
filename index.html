@@ -134,15 +134,15 @@ const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],cl=(v
 const F=(s,h)=>(h?'':'700 ')+s+'px '+(h?'"Black Han Sans"':'"IBM Plex Sans KR"')+',"Noto Sans KR",sans-serif';
 
 /* ---------- 조절용 숫자 ---------- */
-const R={day:180,start:10,startQ:10,drain:.9,drainWork:1.7,workSec:45,bonusBoss:5,bonusChair:20,passQ:50,duelRate:.3,press:4.6,chat:20,gossip:10,love:40,duelWin:30,duelLose:30};
+const R={day:180,start:10,startQ:10,drain:.9,drainWork:1.7,workSec:45,bonusBoss:5,bonusChair:20,passQ:50,duelRate:.3,press:4.6,chat:15,gossip:20,love:35,bro:50,duelWin:25,duelLose:30};
 
 /* ---------- 이야기 ---------- */
 const SUR=['이','박','최','정','윤','구','김','서','원','남궁','남','제갈'],JOB=['수석','부장','차장','과장','대리','주임','사원'];
 /* {A랑} {B가} = 랜덤 성+직급, {T} = 직급만 */
-const CHAT=['{A랑} {B가}··· 사귄대요!','{A랑} {B가}··· 사흘째 메신저로만 싸우고 있어요. 바로 옆자리인데.','{A랑} {B가}··· 똑같은 옷 입고 왔어요. 양말까지요.','{A랑} {B가}··· 점심 메뉴 정하다가 절교했대요.','{A랑} {B가}··· 알고 보니 중고 거래로 먼저 만난 사이래요. 네고하다 싸웠대요.','{A랑} {B가}··· 노래방에서 두 시간 동안 랩만 했대요.','요새 {T} 왜저러냐고요? 어제 로또 4등 됐대요.','요새 {T} 왜저러냐면요, 단톡방에 "팀장님 또 시작이네"라고 보냈거든요. 팀장님 계신 방에.','요새 {T} 왜저러냐고 다들 그러는데… 사실 스크린 골프에서 홀인원 했대요.','{A} 비밀번호가 "퇴사하고싶다1234"래요. 화면 공유하다 다 봤어요.','{A가} 거래처 메일을 "사랑합니다"로 끝냈는데 "저도요"라고 답장 왔대요.','{A가} 화상회의 때 음소거 안 하고 40분 동안 코 골았어요.','{A가} 연차 내고 놀이공원 갔는데, 앞줄에 팀장님이 계셨대요.','{A가} "네 알겠습니다"를 "네 알 게 뭡니까"로 보냈대요. 전체 메일로.','탕비실 요거트 도둑 잡았대요. 회장님이래요.','프린터에 누가 사직서를 뽑아 두고 안 가져갔어요. 세 장이나.'];
+const CHAT=['{A랑} {B가}··· 헤어졌대요 거기 팀 이제 어떡하나,,,','{A랑} {B} 요새 수상하지 않아요? 사내연애하나...','{A랑} {B가}··· 사흘째 메신저로만 싸우고 있어요. 바로 옆자리인데.','{A랑} {B가}··· 똑같은 옷 입고 왔어요. 양말까지요.','{A랑} {B가}··· 점심 메뉴 정하다가 절교했대요.','{A랑} {B가}··· 알고 보니 중고 거래로 먼저 만난 사이래요. 네고하다 싸웠대요.','{A랑} {B가}··· 노래방에서 두 시간 동안 랩만 했대요.','요새 {T} 왜저러냐고요? 어제 로또 4등 됐대요.','요새 {T} 왜저러냐면요, 단톡방에 "팀장님 또 시작이네"라고 보냈거든요. 팀장님 계신 방에.','요새 {T} 왜저러냐고 다들 그러는데… 사실 스크린 골프에서 홀인원 했대요.','{A} 비밀번호가 "퇴사하고싶다1234"래요. 화면 공유하다 다 봤어요.','{A가} 거래처 메일을 "사랑합니다"로 끝냈는데 "저도요"라고 답장 왔대요.','{A가} 화상회의 때 음소거 안 하고 40분 동안 코 골았어요.','{A가} 연차 내고 놀이공원 갔는데, 앞줄에 팀장님이 계셨대요.','{A가} "네 알겠습니다"를 "네 알 게 뭡니까"로 보냈대요. 전체 메일로.','탕비실 요거트 도둑 잡았대요. 회장님이래요.','프린터에 누가 사직서를 뽑아 두고 안 가져갔어요. 세 장이나.'];
 const GOS=[['{A랑} {B가}···','헐, 진짜? 언제부터?'],['{A랑} {B가}··· 어제 같이 퇴근하더라.','방향도 반대잖아!'],['{A랑} {B가}··· 회의실에서 둘이 웃던데?','그 회의실에서 웃을 일이 뭐가 있어.'],['요새 {T} 왜저러냐.','몰라, 아침부터 휘파람 불던데.'],['요새 {T} 왜저러냐.','소개팅한대. 향수 한 통 다 쓴 듯.'],['요새 {T} 왜저러냐. 갑자기 존댓말 써.','어제 인사팀 다녀왔잖아.'],['요새 {T} 왜저러냐.','쉿, 뒤에 있어.'],['{A} 회장님 친척이래.','나 어제 커피 심부름 시켰는데…'],['이번 워크숍 장소 정해졌대.','제발 산만 아니어라. …산이야?'],['대표 번호로 치킨 시킨 사람, {A이래}.','스피커폰으로 전 직원이 들었잖아.']];
 const LOVE=['{A랑} {B가}··· 뽀뽀했다!!','{A랑} {B가}··· 손등에 결재 도장을 찍어 준다. 하트 모양으로.','{A랑} {B가}··· 회사에선 모르는 사이라더니!','{A가} {B}한테 "자기야"라고 했다!!'];
-const BRO=['{A랑} {B가}··· 의리인 줄 알았는데 사랑이었다!','{A랑} {B가}··· 넥타이를 서로 매 준다. 아주 천천히.','{A랑} {B가}··· 둘만의 악수가 있다. 마지막은 뽀뽀!'];
+const BRO=['{A랑} {B가}··· 의리인 줄 알았는데 사랑이었다!','{A랑} {B가}··· 넥타이를 서로 매 준다. 아주 천천히.','{A랑} {B가}··· 둘만의 악수가 있다. 마지막은 뽀뽀!','내가 뭘 본거지...??','어라..? {A랑}... {B랑}... 그렇고 그런 사이??!'];
 const PUN=['바나나가 웃으면? 바나나킥!','딸기가 직장을 잃으면? 딸기시럽!','왕이 넘어지면? 킹콩!','비가 한 시간 내리면? 추적 60분!','칼퇴하세요? 칼은 두고 퇴근하세요~','소고기 먹을 사람? 좋소!'];
 
 /* ---------- 사무실 지도 ---------- */
@@ -221,16 +221,17 @@ const seated=()=>dist(S.p,SEAT)<24;
 /* 보고서 질: 10에서 시작해, 업무량이 찰 때마다 그 순간의 도파민만큼 쌓인다 (도파민 60 이상이면 최대, 끝까지 최대면 100) */
 const qual=()=>R.startQ+(100-R.startQ)*S.qs/10000;
 function walkTo(o,sp,dt){if(!o.path.length)return true;const q=o.path[0],d=dist(o,q);if(d<sp*dt+.5){o.x=q.x;o.y=q.y;o.path.shift()}else{o.x+=(q.x-o.x)/d*sp*dt;o.y+=(q.y-o.y)/d*sp*dt;if(Math.abs(q.x-o.x)>2)o.dir=q.x>o.x?1:-1;o.want=Math.atan2(q.y-o.y,q.x-o.x)}o.walk+=dt*9;return !o.path.length}
-function spawn(){const free=S.crew.filter(c=>!c.ev&&!c.path.length&&!c.flee);const r=Math.random(),men=free.filter(c=>c.sex=='m'),guys=men.filter(c=>!c.uncle),gals=free.filter(c=>c.sex=='f'),bro=r<BRO_RATE&&men.length>1;
- if(!bro&&r<.53||free.length<2){if(!free.length)return;const c=pick(free);const q={x:c.x,y:c.stand?c.y:c.y+38},ev={type:'chat',c:[c],x:q.x,y:q.y,on:c.stand,ttl:16,pr:0};c.ev=ev;if(!c.stand)c.path=[q];S.evs.push(ev);return}
- const type=bro||r>=.86&&guys.length&&gals.length?'love':'gossip',used=S.evs.map(e=>e.place),pl=pick(Object.keys(PLACE).filter(k=>!used.includes(k)&&(type!='love'||['회의실','탕비실','비상계단'].includes(k))));
+function spawn(){const free=S.crew.filter(c=>!c.ev&&!c.path.length&&!c.flee);/* 브로맨스 5, 잼컨 40, 엿듣기 30, 사내연애 20, 나머지 5는 아무 일도 없음 */
+ const r=Math.random();if(r>=.95)return;const men=free.filter(c=>c.sex=='m'),guys=men.filter(c=>!c.uncle),gals=free.filter(c=>c.sex=='f'),bro=r<BRO_RATE&&men.length>1;
+ if(!bro&&r<.45||free.length<2){if(!free.length)return;const c=pick(free);const q={x:c.x,y:c.stand?c.y:c.y+38},ev={type:'chat',c:[c],x:q.x,y:q.y,on:c.stand,ttl:16,pr:0};c.ev=ev;if(!c.stand)c.path=[q];S.evs.push(ev);return}
+ const type=bro||r>=.75&&guys.length&&gals.length?'love':'gossip',used=S.evs.map(e=>e.place),pl=pick(Object.keys(PLACE).filter(k=>!used.includes(k)));
  const a=pick(bro?men:type=='love'?gals:free),b=pick((bro?men:type=='love'?guys:free).filter(c=>c!=a)),p=PLACE[pl],ev={type,bro,c:[a,b],x:p.x,y:p.y,place:pl,on:false,ttl:type=='love'?17:19,pr:0};
  [a,b].forEach((c,i)=>{c.ev=ev;c.path=route(c,{x:p.x+(i?1:-1)*(type=='love'?20:17),y:p.y})});S.evs.push(ev)}
 function endEv(ev){ev.dead=true;ev.c.forEach(c=>{c.ev=null;if(dist(c,c.home)>5)c.path=dist(c,c.home)<60?[{...c.home}]:route(c,c.home)})}
 /* 커플이 들키면 소리 지르고 둘 다 도망간다 */
 function scatter(ev,cry=['꺅!!','비밀이에요!!']){ev.c.forEach((c,i)=>{c.flee=ev.type=='gossip'?1.8:3.2;c.cry=cry[i];c.talk=null});[880,1320,1100].forEach((f,i)=>tone(f,.18,'square',.05,f*1.4,i*.09));endEv(ev)}
-function finish(ev){S.stories++;sfx.get();const v={chat:R.chat,gossip:R.gossip,love:R.love}[ev.type];dopa(v,S.p.x,S.p.y);
- if(ev.type=='love'){S.loves++;S.bang=.95;S.pop.forEach(o=>o.t=-.95);talk(S.p,fill(ev.bro?draw1('b',BRO):draw1('l',LOVE),[],ev.c.map(c=>c.n.replace(' ',''))),4.5,0,.95);scatter(ev);return}endEv(ev)}
+function finish(ev){S.stories++;sfx.get();const v={chat:R.chat,gossip:R.gossip,love:ev.bro?R.bro:R.love}[ev.type];dopa(v,S.p.x,S.p.y);
+ if(ev.type=='love'){S.loves++;const bt=ev.bro?1.7:.95;S.bang=S.bangT=bt;S.bangS=ev.bro?'??!!!!!!':'!!';S.pop.forEach(o=>o.t=-bt);talk(S.p,fill(ev.bro?draw1('b',BRO):draw1('l',LOVE),[],ev.c.map(c=>c.n.replace(' ',''))),4.5,0,bt);scatter(ev);return}endEv(ev)}
 function act(){if(mode!='play')return;const ev=S.evs.filter(e=>e.type=='chat'&&e.on&&!e.tell&&dist(e,S.p)<72).sort((a,b)=>dist(a,S.p)-dist(b,S.p))[0];if(!ev)return;
  if(Math.random()<R.duelRate){startDuel(ev)}else{ev.tell=true;ev.ttl=4.5;S.stories++;sfx.get();dopa(R.chat,S.p.x,S.p.y);talk(ev.c[0],fill(draw1('c',CHAT),[ev.c[0].n.replace(' ','')]),6)}}
 function startDuel(ev){mode='duel';S.duel={ev,c:ev.c[0],v:50,t:-1.5,end:0,acc:0,a:{k:0,n:0},b:{k:0,n:0},fx:[]};$('story').hidden=true;$('act').textContent='연타!';sfx.duel()}
@@ -239,7 +240,7 @@ function closeDuel(){const d=S.duel;mode='play';$('act').textContent='말걸기'
 /* 한 번 밀 때마다 몸이 튀어나가고 머리 위로 글자가 튄다 */
 function smack(m,s,side){m.k=1;m.n++;S.duel.fx.push({s,side,t:0,x:rnd(-130,130),r:rnd(-.28,.28),z:rnd(40,58)})}
 function press(){const d=S.duel;if(!d)return;if(d.end){if(d.end>1)closeDuel();return}if(d.t<0)return;d.v+=R.press;smack(d.a,'잼얘!',-1);shake=6;sfx.hit()}
-const LINE={boss:[()=>'(째릿)',()=>name+' 대리님?',()=>'잠깐 저 좀 보시죠.'],chair:[()=>'자네, 지금 뭐 하나?']};
+const LINE={boss:[()=>'(째릿),,,',()=>name+' 대리님?',()=>'잠깐 저 좀 보시죠.'],chair:[()=>'자네, 지금 뭐 하나?']};
 function caught(b){const ch=b.who=='chair';if(!ch)S.hits++;S.cut={b,t:0,n:ch?3:S.hits,s:LINE[b.who][ch?0:S.hits-1]()};b.sus=0;mode='cut';$('story').hidden=true;shake=14;sfx.caught()}
 function over(k){mode='end';const q=Math.round(qual()),wk=Math.floor(S.work),e={
  chair:['회장님께 걸렸다','회장님은 경고가 없습니다. 짐은 택배로 보내 드리겠습니다.','angry'],
@@ -441,7 +442,7 @@ function labels(){const p=S.p;
  for(const ev of S.evs){if(!ev.on||ev.tell||ev.type=='love')continue;const lv=ev.type=='love',c=ev.type=='chat',s=lv?'♥ ♥ ♥':c?name+'님!':'속닥속닥',f=lv?'#ff8fb8':'#fffaf0',q=edge(ev,2.35,s,f,K);if(!q)continue;const y=q.y+Math.sin(T*5+ev.x)*3;if(ev.c.some(c=>c.talk&&c.talk.t>=0)){}else if(ev.pr>0)ring(q.x,y-8,cl(ev.pr,0,1),'#ff2f7e');else if(c&&dist(ev,p)<72)bubble(q.x,y,TCH?'버튼 누르기!':'스페이스바!','#ff4f93','#fff',18);else bubble(q.x,y,s,f,K,17)}
  for(const b of[S.boss,S.chair])if(b.on){const nr=dist(b,p)<460||b.who=='chair',q=nr?edge(b,2.3,b.who=='boss'?'팀장님':'회장님','#e8252b','#fff'):null;if(q&&b.sus>0)bubble(q.x,q.y,'?!','#e8252b','#fff',22+b.sus*14)}
  for(const c of S.crew)if(c.flee){const q=proj(c.x,c.y,2.25);bubble(q.x,q.y,c.cry,'#ff4f93','#fff',20)}
- for(const o of S.crew)if(!o.flee)speech(o);for(const o of[S.boss,S.chair])if(o.on)speech(o);const mine=speech(S.p);if(S.bang>0){const q=proj(p.x,p.y,2.05),k=.95-S.bang,z=k<.12?.3+k*9:1.38-Math.min(.38,(k-.12)*3);g.save();g.translate(q.x+Math.sin(k*50)*3*S.bang,q.y);g.scale(z,z);out('!',0,0,74,'#ef1c24','#fff',20);g.restore()}
+ for(const o of S.crew)if(!o.flee)speech(o);for(const o of[S.boss,S.chair])if(o.on)speech(o);const mine=speech(S.p);if(S.bang>0){const q=proj(p.x,p.y,2.05),k=S.bangT-S.bang,cs=[...S.bangS],n=cs.length,sz=n>2?54:74,gap=sz*.52;cs.forEach((c,i)=>{const t=k-i*.07;if(t<0)return;const z=t<.12?.3+t*9:1.38-Math.min(.38,(t-.12)*3);g.save();g.translate(cl(q.x,n*gap/2+8,vw/u-n*gap/2-8)+(i-(n-1)/2)*gap+Math.sin(k*50+i)*2.5,q.y+Math.sin(k*18+i*.9)*(n>2?5:0));g.rotate((i-(n-1)/2)*.05);g.scale(z,z);out(c,0,0,sz,c=='?'?'#7a3cff':'#ef1c24','#fff',16);g.restore()})}
  if(S.working&&!mine){const q=proj(p.x,p.y,2.1);bubble(q.x,q.y,S.dop<15?'영혼 없음…':S.dop<35?'아무 말 작성 중':'타닥타닥',S.dop<35?'#d5cfc4':'#ffd32a',K,17)}
  if(S.dop<15){g.fillStyle='rgba(70,70,95,.34)';g.fillRect(0,0,vw/u,vh/u);out('도파민이 부족해!',vw/u/2,vh/u*.3+Math.sin(T*9)*3,Math.min(46,vw/u/9),'#e8252b','#fff',10)}}
  if(mode=='intro')out(TCH?'화면을 누르면 건너뛰기':'스페이스바: 건너뛰기',vw/u/2,vh/u-(TCH?165:26),19,'#fffaf0',K,6);
@@ -514,7 +515,7 @@ addEventListener('resize',fit);fit();
 /* 한글 글꼴은 글자별로 나뉘어 있어서, 게임에 쓰는 글자를 전부 불러온 뒤 바닥 글씨를 다시 그린다 */
 const chars=[...new Set(document.scripts[document.scripts.length-1].textContent.match(/[가-힣]/g))].join(''),fonts=Promise.all(['20px "Black Han Sans"','700 20px "IBM Plex Sans KR"'].map(f=>document.fonts.load(f,chars))).catch(()=>{}).then(()=>{floor.material.map=floorTex();floor.material.needsUpdate=true;addSigns()});
 Promise.race([fonts,new Promise(r=>setTimeout(r,3500))]).then(()=>{$('on').disabled=false});
-window.dopa={gl,cam,looks:GIRLS,spawn,fresh,txt:k=>k=='c'?fill(draw1('c',CHAT)):draw1('g',GOS).map(q=>fill(q)).join(' / '),get S(){return S},get mode(){return mode},R,update,render,hud,get keys(){return keys},press,act,over,startDuel,caught,route,solid,N,E,PLACE,SEAT,clear,pause:v=>paused=v};
+window.dopa={gl,cam,all:()=>[...CHAT,...BRO].map(t=>fill(t)),looks:GIRLS,spawn,fresh,txt:k=>k=='c'?fill(draw1('c',CHAT)):draw1('g',GOS).map(q=>fill(q)).join(' / '),get S(){return S},get mode(){return mode},R,update,render,hud,get keys(){return keys},press,act,over,startDuel,caught,route,solid,N,E,PLACE,SEAT,clear,pause:v=>paused=v};
 requestAnimationFrame(loop);
 
 /* ---------- 타이틀 말풍선: 대사를 여기에 더하면 랜덤으로 나온다. | 는 줄바꿈 ---------- */
