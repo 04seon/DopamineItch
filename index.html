@@ -10,11 +10,11 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="회사에서 팀장님 눈을 피해 돌아다니며 재미있는 이야기를 모으고, 퇴근 전까지 업무량도 채우는 한국어 B급 코미디 잠입 게임. 가까운 탑뷰 3D 사무실을 방향키로 다니고, 스페이스바 연타로 눈빛 대결을 한다. 노란 전단지 느낌의 옛날 플래시 게임 스타일.">
+<meta name="claude:search" content="회사에서 팀장님 눈을 피해 돌아다니며 재미있는 이야기를 모으고, 퇴근 전까지 업무량도 채우는 한국어 B급 코미디 잠입 게임. 가까운 탑뷰 3D 사무실을 마우스로 다니고, 클릭 연타로 눈빛 대결을 한다. 노란 전단지 느낌의 옛날 플래시 게임 스타일.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@500;700&display=swap">
 <style>
-:root{color-scheme:light;--y:#ffd32a;--k:#20140f;--r:#e8252b;--p:#ff4f93;--w:#fffaf0;--o:#ffb21c}
+:root{color-scheme:light;--y:#ffd32a;--k:#20140f;--r:#e8252b;--p:#ff4f93;--cream:#fffaf0;--o:#ffb21c}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--y);color:var(--k);font:500 16px/1.5 "IBM Plex Sans KR","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -28,43 +28,89 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--k)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-#v,#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
-#hud{position:fixed;top:8px;left:50%;transform:translateX(-50%);width:min(980px,calc(100% - 16px));display:grid;grid-template-columns:auto 1fr 1fr 1fr auto auto;gap:4px 16px;align-items:center;background:var(--w);border:3px solid var(--k);border-radius:12px;padding:5px 8px 5px 14px}
-#clock{font-size:28px;line-height:1;min-width:78px;font-variant-numeric:tabular-nums}
+/* 배치: PC는 전체 화면 위에 안내판을 띄운다. 휴대폰과 태블릿은 게임 화면이 65%이고 안내판, 지도, 버튼은 그 밖에 둔다
+   --x,--t = 게임 화면의 왼쪽/위 위치, --w,--h = 너비/높이 */
+:root{--x:0%;--t:0%;--w:100%;--h:100%}
+#v,#c{position:fixed;left:var(--x);top:var(--t);width:var(--w);height:var(--h);display:block;outline:none;border:0 solid var(--k)}
+.full #v,.full #c{left:0;top:0;width:100%;height:100%;border:0;border-radius:0}
+.full #hud,.full #mm,.full #pay,.full #pad{display:none!important}
+#hud{position:fixed;top:8px;left:50%;transform:translateX(-50%);width:min(980px,calc(100% - 16px));background:var(--cream);border:3px solid var(--k);border-radius:12px;padding:5px 8px 5px 14px;display:grid;grid-template:"c g1 g2 g3 w b" auto/auto 1fr 1fr 1fr auto auto;gap:4px 16px;align-items:center}
+#clock{grid-area:c;font-size:28px;min-width:78px;line-height:1;font-variant-numeric:tabular-nums}
+#hud .g:nth-of-type(1){grid-area:g1}#hud .g:nth-of-type(2){grid-area:g2}#hud .g:nth-of-type(3){grid-area:g3}
 .g em{font-style:normal}.g span{display:flex;justify-content:space-between;font-size:14px;font-weight:700;line-height:1.35}
 .bar{height:16px;border:3px solid var(--k);border-radius:8px;background:#fff;overflow:hidden}
 .bar i{display:block;height:100%;width:0}
-#warn{display:flex;gap:4px}#warn i{width:20px;height:20px;border-radius:50%;border:3px solid var(--k);background:#fff}#warn i.on{background:var(--r)}
-#btns{display:flex;gap:6px;justify-self:end}#snd,#stop{white-space:nowrap;min-height:44px;font-size:14px;padding:2px 10px;background:var(--y);color:var(--k);box-shadow:none}
+#warn{grid-area:w;display:flex;gap:4px}#warn i{width:20px;height:20px;border-radius:50%;border:3px solid var(--k);background:#fff}#warn i.on{background:var(--r)}
+#btns{grid-area:b;display:flex;gap:6px}#snd,#stop{width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center;background:var(--y);color:var(--k);box-shadow:none}
+#btns svg{width:24px;height:24px;display:block}#snd .off,#snd.mute .on{display:none}#snd.mute .off{display:inline}
 #mm{position:fixed;right:8px;top:76px;width:200px;aspect-ratio:16/9;border:3px solid var(--k);border-radius:10px;pointer-events:none}
-#pay{position:fixed;left:8px;top:76px;background:#0c8f4a;color:#fff;border:3px solid var(--k);border-radius:10px;padding:3px 12px;font:400 18px "Black Han Sans","Noto Sans KR",sans-serif}
-#say{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(720px,calc(100% - 16px));display:grid;pointer-events:none}
-#story{background:var(--w);border:3px solid var(--k);border-radius:10px;padding:5px 14px;text-align:center;font-weight:700;font-size:clamp(15px,2.2vw,18px);line-height:1.4}
+#pay{position:fixed;left:calc(var(--x) + 12px);top:var(--py,76px);background:#0c8f4a;color:#fff;border:3px solid var(--k);border-radius:10px;padding:3px 12px;font:400 18px "Black Han Sans","Noto Sans KR",sans-serif}
+#say{position:fixed;left:calc(var(--x) + var(--w)/2);bottom:calc(100% - var(--t) - var(--h) + 14px);transform:translateX(-50%);width:min(720px,calc(var(--w) - 32px));display:grid;pointer-events:none}
+#story{background:var(--cream);border:3px solid var(--k);border-radius:10px;padding:5px 14px;text-align:center;font-weight:700;font-size:clamp(15px,2.2vw,18px);line-height:1.4}
 #story small{display:block;color:#b3134f;font-size:14px}
-#pad{display:none;position:fixed;left:0;right:0;bottom:14px;justify-content:space-between;padding:0 18px;pointer-events:none}#pad>*{pointer-events:auto}
-#stick{width:124px;height:124px;border-radius:50%;border:4px solid var(--k);background:rgba(255,250,240,.6);position:relative;touch-action:none}
-#stick i{position:absolute;left:35px;top:35px;width:46px;height:46px;border-radius:50%;background:var(--k)}
-#act{width:112px;height:112px;border-radius:50%;font-size:22px;padding:0;align-self:end}
-@media(pointer:coarse){#pad{display:flex}#say{bottom:150px}}
-@media(max-width:640px){#hud{grid-template-columns:repeat(3,1fr);gap:4px 10px;padding:5px 8px}#hud .g{grid-row:2}#warn{justify-self:center}#mm,#pay{top:116px}#mm{width:140px}}
+#goal{position:fixed;left:var(--x);top:var(--t);width:var(--w);height:var(--h);display:grid;place-items:center;padding:16px;pointer-events:none}
+#goal>div{background:var(--cream);border:4px solid var(--k);border-radius:16px;box-shadow:0 6px 0 var(--k);padding:16px 24px 14px;text-align:center;font-weight:700;font-size:15px;display:grid;gap:4px;justify-items:center;word-break:keep-all;animation:pop .35s}
+#goal small{background:var(--k);color:var(--y);border-radius:6px;padding:1px 12px;font-size:15px}#goal p{font:400 clamp(25px,3vw,38px)/1.25 "Black Han Sans","Noto Sans KR",sans-serif}#goal p span,#goal p b{display:inline-block;font-weight:400}#goal b{color:#d3121b}#goal em{font-style:normal}#goal i{font-style:normal;font-size:13px;opacity:.65;margin-top:4px}
+.full #goal{display:none}
+#pad{display:none;position:fixed;pointer-events:none}#pad>*{pointer-events:auto}
+#stick{height:min(82%,120px);aspect-ratio:1;border-radius:50%;border:4px solid var(--k);background:var(--cream);position:relative;touch-action:none}
+#stick i{position:absolute;left:31%;top:31%;width:38%;height:38%;border-radius:50%;background:var(--k)}
+#act{height:min(76%,112px);aspect-ratio:1;min-height:0;border-radius:50%;font-size:20px;padding:0}
+@media(max-width:640px) and (pointer:fine){#hud{grid-template:"c w b" auto "g1 g2 g3" auto/1fr 1fr 1fr;gap:4px 10px;padding:5px 8px}#warn{justify-self:center}#btns{justify-self:end}#mm,#pay{top:116px}#mm{width:140px}}
+/* 세로 화면: 위 14% 안내판, 가운데 65% 게임, 아래 21% 조작 버튼과 지도 */
+@media(orientation:portrait) and (pointer:coarse){:root{--py:calc(14% + 12px);--x:0%;--t:14%;--w:100%;--h:65%}
+ #v,#c{border-width:4px 0;border-radius:0}
+ #hud{left:0;top:0;transform:none;width:100%;height:14%;border:0;border-radius:0;padding:4px 14px;grid-template:"c w b" auto "g1 g2 g3" auto/1fr 1fr 1fr;gap:4px 14px;align-content:center}
+ #clock{font-size:26px}#warn{justify-self:center;gap:4px}#warn i{width:19px;height:19px}#btns{justify-self:end}#snd,#stop{width:38px;height:38px}#btns svg{width:21px;height:21px}
+ .g span{font-size:13px;line-height:1.3}.bar{height:13px;border-width:2.5px}
+ #mm{right:8px;top:calc(14% + 12px);width:min(36%,200px)}}
+@media(orientation:portrait) and (pointer:coarse){#pad{display:flex;left:0;right:0;top:79%;bottom:0;align-items:center;justify-content:space-between;padding:0 14px}}
+/* 휴대폰 가로: 위 13% 안내판, 양옆에 조작 버튼, 가운데 게임 */
+@media(orientation:landscape) and (pointer:coarse){:root{--py:calc(13% + 12px);--x:12.5%;--t:13%;--w:75%;--h:87%}
+ #v,#c{border-width:4px 4px 0;border-radius:14px 14px 0 0}
+ #hud{left:0;top:0;transform:none;width:100%;height:13%;border:0;border-radius:0;padding:0 14px;grid-template:"c g1 g2 g3 w b" auto/auto 1fr 1fr 1fr auto auto;gap:0 18px;align-content:center}
+ #clock{font-size:26px}#warn{gap:4px}#warn i{width:19px;height:19px}#snd,#stop{width:40px;height:38px}#btns svg{width:21px;height:21px}
+ .g span{font-size:13px;line-height:1.25}.bar{height:12px;border-width:2.5px}
+ #mm{right:calc(12.5% + 12px);top:calc(13% + 12px);width:min(17%,190px)}
+ #pad{display:block;inset:0}#stick,#act{position:absolute;height:auto;width:min(11.3%,130px);bottom:9%}#stick{left:.6%}#act{right:.6%;font-size:18px}}
 </style>
 <canvas id="v"></canvas><canvas id="c" tabindex="0" aria-label="3D 사무실 게임 화면"></canvas>
 <div id="hud">
  <b class="n" id="clock">09:00</b>
  <div class="g"><span>업무량 <em id="wt"></em></span><div class="bar"><i id="wb" style="background:#2fae5f"></i></div></div>
  <div class="g"><span>도파민 <em id="dt"></em></span><div class="bar"><i id="db" style="width:100%;background:linear-gradient(90deg,#ffd32a 30%,#ff8a1c 55%,#e8252b 80%)"></i></div></div>
- <div class="g"><span>보고서 질 <em id="qt"></em></span><div class="bar"><i id="qb" style="background:#2d7ff0"></i></div></div>
+ <div class="g"><span>보고서 퀄리티 <em id="qt"></em></span><div class="bar"><i id="qb" style="background:#2d7ff0"></i></div></div>
  <div id="warn" role="img" aria-label="들킨 횟수"><i></i><i></i><i></i></div>
- <div id="btns"><button id="stop" type="button">멈춤</button><button id="snd" type="button">소리 켬</button></div>
+ <div id="btns"><button id="stop" type="button" aria-label="멈춤" title="멈춤"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button><button id="snd" type="button" aria-label="소리 끄기" title="소리"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M3 9.500h4l5-4.500v14l-5-4.500H3Z"/><path class="on" d="M16 9q2.200 3 0 6M19 6.200q4.400 5.800 0 11.600"/><path class="off" d="M16.500 9.500l5 5M21.500 9.500l-5 5"/></svg></button></div>
 </div>
 <canvas id="mm" width="400" height="225" aria-label="사무실 지도" hidden></canvas>
 <div id="pay" hidden></div>
 <div id="say"><div id="story" role="status" hidden></div></div>
+<div id="goal" role="status" hidden><div><small>오늘의 목표</small><p><span>보고서 퀄리티</span> <b><em id="gq"></em>점 이상!</b></p><span>도파민이 높을 때 일하면 퀄리티가 올라가요</span><i id="gk"></i></div></div>
 <div id="pad"><div id="stick"><i></i></div><button id="act" type="button">말걸기</button></div>
 <style>
-#menu{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:rgba(32,20,15,.62);padding:16px}#menu>div{width:min(360px,100%);background:var(--y);border:4px solid var(--k);border-radius:16px;padding:22px;display:grid;gap:14px;text-align:center}#menu h2{font-size:38px;line-height:1.1}#menu button{font-size:21px;min-height:54px}#menu button+button{background:var(--w);color:var(--k)}#menu p{font-size:14px;font-weight:700}
+#menu{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:rgba(32,20,15,.62);padding:16px}#menu>div{width:min(360px,100%);background:var(--y);border:4px solid var(--k);border-radius:16px;padding:22px;display:grid;gap:14px;text-align:center}#menu h2{font-size:38px;line-height:1.1}#menu button{font-size:21px;min-height:54px}#menu button+button{background:var(--cream);color:var(--k)}#menu p{font-size:14px;font-weight:700}
 </style>
-<div id="menu" role="dialog" aria-modal="true" aria-labelledby="mh" hidden><div><h2 id="mh">잠깐 멈춤</h2><button id="mgo" type="button">계속하기</button><button id="mre" type="button">처음부터 다시</button><button id="mout" type="button">타이틀로 나가기</button><p>Esc를 다시 누르면 계속해요</p></div></div>
+<div id="menu" role="dialog" aria-modal="true" aria-labelledby="mh" hidden><div><h2 id="mh">잠깐 멈춤</h2><button id="mgo" type="button">계속하기</button><button id="mre" type="button">처음부터 다시</button><button id="mout" type="button">타이틀로 나가기</button><button id="mhow" type="button">게임 방법</button><p class="kb">Esc를 다시 누르면 계속해요</p></div></div>
+<style>
+/* 키보드 안내와 터치 안내 중 맞는 것만 보여 준다 */
+.tc{display:none}@media(pointer:coarse){.kb{display:none!important}.tc{display:block}}
+#title form #hb{background:var(--cream);color:var(--k);font-size:1.1em;padding:.2em .8em;min-height:2.83em}#title form button{white-space:nowrap;flex:none}
+#how{position:fixed;inset:0;z-index:6;display:grid;overflow:auto;background:rgba(32,20,15,.62);padding:14px;touch-action:auto}
+#how>div{margin:auto;width:min(480px,100%);background:var(--y);border:4px solid var(--k);border-radius:16px;padding:20px 22px;display:grid;gap:14px;word-break:keep-all}
+#how h2{font-size:34px;line-height:1.1;text-align:center}#how ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#how li{background:var(--cream);border:3px solid var(--k);border-radius:10px;padding:9px 12px;display:grid;grid-template-columns:30px 1fr;gap:1px 10px;align-items:center;font-size:15px;line-height:1.45}
+#how li>i{width:30px;height:30px;border-radius:50%;background:var(--k);color:var(--y);display:grid;place-items:center;font:400 17px/1 "Black Han Sans","Noto Sans KR",sans-serif}
+#how li>b{font:400 19px/1.25 "Black Han Sans","Noto Sans KR",sans-serif}#how li>p{grid-column:2}#how em{font-style:normal;font-weight:700;color:#c4141b}
+@media(max-width:540px){#title form #hb{font-size:15px;min-height:44px;padding:2px 10px}#title form button{padding-inline:14px}#how>div{padding:16px 14px;gap:10px}#how h2{font-size:28px}#how li{font-size:14px}#how li>b{font-size:17px}}
+@media(max-height:480px){#title form{gap:8px}#title form input{width:7.2em}#title form #hb{font-size:14px;min-height:40px;padding:2px 10px}#title .how{line-height:1.35}#menu>div{width:min(520px,100%);grid-template-columns:1fr 1fr;padding:16px;gap:12px}#menu h2,#menu p{grid-column:1/-1}#how{padding:8px}#how>div{width:min(740px,100%);padding:8px 14px 10px;gap:6px}#how h2{font-size:21px}#how ol{gap:6px}#how ol{grid-template-columns:1fr 1fr}#how li{font-size:13px;padding:7px 10px;align-content:center}#how li>b{font-size:16px}}
+</style>
+<div id="how" role="dialog" aria-modal="true" aria-labelledby="hh" hidden><div><h2 id="hh">게임 방법</h2><ol>
+<li><i>1</i><b>돌아다니며 도파민을 얻으세요!</b></li>
+<li><i>2</i><b>도파민이 높을 때 일하세요!</b><p>내 자리에 앉으면 업무량이 차요. 이때 도파민이 높을수록 보고서 퀄리티가 올라가요. <em>60 이상이면 최고 효율!</em></p></li>
+<li><i>3</i><b>팀장님과 회장님을 조심하세요!</b><p><em>팀장님께 걸리면 삼진아웃,, 회장님께는 들키면 안돼요!</em><br>일하는 모습을 들킨다면 오히려 좋을 수도...?</p></li>
+<li><i>4</i><b>업무량 100% + 퀄리티 <span id="hq"></span>점 이상이면 성공!</b><p>벌써 연봉이 올라가는 소리가 들리네요~</p></li>
+</ol><button id="hx" type="button">알겠어요!</button></div></div>
 <style>
 .scr{position:fixed;inset:0;overflow:auto;background:var(--y);display:grid;touch-action:auto}
 .in{margin:auto;width:min(980px,100%);padding:20px;display:grid;grid-template-columns:1fr 1.05fr;gap:12px 34px;align-items:center}
@@ -80,8 +126,10 @@ form input{display:block;width:150px;padding:4px 12px;background:#fff}
 #end .in{width:min(820px,100%);grid-template-columns:minmax(0,300px) 1fr}
 #end h2{font-size:clamp(32px,5.4vw,50px);line-height:1.1;margin-bottom:8px}
 #face{width:100%;aspect-ratio:1;border:4px solid var(--k);border-radius:12px;background:var(--r)}
-#end .lead{word-break:keep-all}#end .score{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 12px;margin-top:8px;font-weight:700}#nw{background:var(--k);color:var(--y);border-radius:5px;padding:1px 8px}#ny{font-size:clamp(44px,7vw,64px);line-height:1.15;width:100%}#ny.up{color:#d3121b}#ny.dn{color:#1a4fc0}#neg .score{margin:16px 0 20px}
-#sc{font-size:46px;line-height:1.1;color:#d3121b}
+#end .lead{word-break:keep-all}#end .score{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 12px;margin-top:8px;font-weight:700}#nw{background:var(--k);color:var(--y);border-radius:5px;padding:1px 8px}#ny{font-size:clamp(44px,7vw,64px);line-height:1.15;width:100%}#ny.up{color:#d3121b}#ny.dn{color:#1a4fc0}#end .why{font-size:15px;word-break:keep-all}#end .score.pt{margin-top:4px;align-items:center}#end dl{margin:8px 0 14px}
+#sc{font-size:26px;line-height:1.1;color:#d3121b}
+@media(max-width:640px){#end .in{padding:14px 20px;gap:10px}#end #face{max-width:min(150px,18vh)}#end h2{font-size:30px;margin-bottom:2px}#end .lead{font-size:16px;margin-top:6px}#end #ny{font-size:42px}#end .why{font-size:14px}#end dl{font-size:15px;gap:2px 18px;padding:7px 0;margin:6px 0 10px}#end #again{width:100%}}
+@media(max-height:480px) and (orientation:landscape){#end .in{padding:8px 24px;gap:8px 24px;grid-template-columns:minmax(0,210px) 1fr;width:min(760px,100%)}#end h2{font-size:26px;margin:0}#end .why{font-size:13px}#end .lead{font-size:15px;margin-top:4px}#end .score{margin-top:2px}#end #ny{font-size:34px;width:auto}#end #sc{font-size:20px}#end dl{margin:4px 0 8px;padding:4px 0;gap:0 20px;font-size:14px}#end #again{min-height:38px}}
 dl{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;margin:14px 0;border-block:3px solid var(--k);padding:10px 0}
 dl div{display:flex;justify-content:space-between}dt,dd{margin:0}dd{font-weight:700}
 @media(max-width:640px){.in,#end .in{grid-template-columns:1fr}#brain{max-height:52vh}#face{max-width:220px;margin:auto}}
@@ -94,7 +142,7 @@ dl div{display:flex;justify-content:space-between}dt,dd{margin:0}dd{font-weight:
 #title .in{width:100%;height:100%;min-height:500px;margin:0;padding:5.5vh 5vw 0 5vw;grid-template:"t b" auto "x b" minmax(0,1fr)/minmax(0,1.12fr) minmax(0,1fr);gap:2.5vh 2vw;overflow:hidden;font-size:clamp(14px,min(1.42vw,2.45vh),25px)}
 #title .in>div{display:contents}
 #title h1{grid-area:t}#title .bd{grid-area:x;align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:5.5vh}
-#title .rule span{display:inline-block}
+#title .rule span,#title .lead span{display:inline-block}
 #title h1{font-size:min(11.2vw,24.5vh);line-height:1.02;white-space:nowrap;margin:0}
 h1 i{position:relative;display:inline-block;font-style:normal;color:#ef1c24;margin-right:.045em;isolation:isolate;animation:wob 1.5s ease-in-out infinite alternate}
 h1 i::before,h1 i::after{content:attr(data-t);position:absolute;left:0;top:0;z-index:-1;-webkit-text-stroke:.09em #fff;color:#fff}
@@ -110,19 +158,60 @@ h1 i:nth-of-type(2n){animation-name:wob2;animation-duration:1.15s}h1 i:nth-of-ty
 @media(max-height:480px) and (min-aspect-ratio:11/10){#title .in{min-height:350px;padding:16px 5vw 0;gap:8px 2vw;font-size:13px}#title h1{font-size:min(10vw,19vh)}#title .bd{padding-bottom:10px}#title .how{margin:0;gap:2px}#title .sigh{margin:0}#title form{flex-wrap:nowrap}#title form label{display:flex;align-items:center;gap:8px;white-space:nowrap}#title form input{min-height:40px;padding:2px 10px}#title form button{min-height:40px;padding:2px 14px}}
 @media(max-width:540px){#title .in{min-height:690px;padding:26px 22px 0;grid-template:"t" auto "x" auto "b" minmax(230px,1fr)/minmax(0,1fr);gap:16px;font-size:15px}#title h1{font-size:min(20vw,96px)}#title .bd{gap:10px;padding:0}#title form{flex-wrap:nowrap}#title form label{flex:1}#title form button{width:auto;white-space:nowrap}#title #brain{align-self:stretch;height:100%}}
 /* 휴대폰 세로: 한 화면에 다 보이게. 키 안내는 2단, 빨간 글씨는 한 줄 */
-@media(max-width:540px){#title .in{min-height:min(100%,520px);height:100%;padding:18px 22px 0;grid-template:"t" auto "x" auto "b" minmax(150px,1fr)/minmax(0,1fr);gap:10px}#title h1{font-size:min(19vw,13.5vh,96px)}#title .bd{gap:7px}#title .lead{font-size:17px;line-height:1.3}#title .rule{font-size:min(3.95vw,17px);line-height:1.35;white-space:nowrap;letter-spacing:-.02em;margin:0}#title .how{grid-template-columns:repeat(2,minmax(max-content,1fr));gap:7px 10px;margin:3px 0;font-size:12.5px;line-height:1.35}#title .how b{display:table;font-size:12px;padding:0 7px;margin:0 0 2px}#title form label{font-size:14px}#title form input,#title form button{min-height:44px}#title form button{font-size:19px}#title .sigh{font-size:14px;margin:0}}
+@media(max-width:540px){#title .in{min-height:min(100%,520px);height:100%;padding:18px 22px 0;grid-template:"t" auto "x" auto "b" minmax(150px,1fr)/minmax(0,1fr);gap:10px}#title h1{font-size:min(19vw,13.5vh,96px)}#title .bd{gap:7px}#title .lead{font-size:min(4.35vw,18px);line-height:1.3;white-space:nowrap;letter-spacing:-.02em}#title .rule{font-size:min(3.95vw,17px);line-height:1.35;white-space:nowrap;letter-spacing:-.02em;margin:0}#title .how{grid-template-columns:repeat(2,minmax(max-content,1fr));gap:7px 10px;margin:3px 0;font-size:12.5px;line-height:1.35}#title .how b{display:table;font-size:12px;padding:0 7px;margin:0 0 2px}#title form label{font-size:14px}#title form input,#title form button{min-height:44px}#title form button{font-size:19px}#title .sigh{font-size:14px;margin:0}}
+/* ===== 직접 조절: PC 첫 화면 =====
+   숫자만 바꾸고 저장한 뒤 새로고침하면 바로 보인다. 휴대폰 화면에는 영향이 없다 */
+#title{
+ --전체크기:1;      /* 글과 제목 크기. 1.1 = 10% 크게, 0.9 = 10% 작게 */
+ --제목크기:1;      /* "도파민이 부족해!"만 따로 */
+ --간격:1;          /* 글 사이 간격. 작을수록 다닥다닥 */
+ --좌우위치:0;      /* + 오른쪽, - 왼쪽 (화면 너비의 %) */
+ --위아래위치:0;    /* + 아래, - 위 (화면 높이의 %) */
+}
+/* ===== 직접 조절 끝 ===== */
+@media(min-width:541px) and (min-height:481px){
+ #title .in{--g:calc(1em*var(--간격));height:100%;min-height:0;padding:0 3vw;gap:0 2vw;grid-template:"a b" 100%/minmax(0,1.12fr) minmax(0,1fr);font-size:max(9px,calc(min(1.45vw,2.55vh)*var(--전체크기)))}
+ #title .in>div{grid-area:a;display:flex;flex-direction:column;justify-content:center;width:max-content;max-width:100%;justify-self:center;gap:calc(var(--g)*1.1);transform:translate(calc(var(--좌우위치)*1vw),calc(var(--위아래위치)*1vh))}
+ #title h1{font-size:calc(7.3em*var(--제목크기));text-align:left}
+ #title .bd{display:flex;flex-direction:column;justify-content:flex-start;gap:calc(var(--g)*.75);padding:0}
+ #title .lead{font-size:1.4em;line-height:1.35}#title .rule{font-size:1.15em;line-height:1.4;margin:0}#title .how{font-size:1.02em;line-height:1.5;margin:0;gap:calc(var(--g)*.3)}#title .sigh{font-size:1.1em;line-height:1.4;margin:0}
+ #title form{gap:.35em .6em;flex-wrap:wrap}#title form label{font-size:1em;width:auto}#title form input{width:8.6em;font-size:1.2em;min-height:0;height:2.6em;padding:0 .7em}
+ #title form #on,#title form #hb{width:auto;min-height:0;font-size:1.35em;height:2.311em;padding:0 1.1em}#title form #hb{font-size:1.1em;height:2.836em;padding:0 .9em}
+ #title #brain{grid-area:b;align-self:end;width:100%;height:94%}
+}
+/* 정사각형에 가깝거나 세로로 긴 창: 제목은 위 가운데, 글과 머리는 아래 나란히 */
+@media(min-width:541px) and (min-height:481px) and (max-aspect-ratio:5/4){
+ #title .in{grid-template:"t t" auto "x b" minmax(0,1fr)/max-content minmax(0,1fr);padding:3.5vh 4vw 0;gap:0 1vw;font-size:max(9px,calc(min(2.15vw,2.05vh)*var(--전체크기)))}
+ #title .in>div{display:contents}#title h1{grid-area:t;text-align:center;font-size:calc(min(18.5vw,16.5vh)*var(--제목크기))}
+ #title .bd{grid-area:x;justify-content:center;width:max-content;transform:translate(calc(var(--좌우위치)*1vw),calc(var(--위아래위치)*1vh))}
+ #title .lead span,#title .rule span{display:block}#title form{width:19em}#title form label{width:100%}#title form input{width:100%}#title form #on{flex:1.3}#title form #hb{flex:1}
+ #title #brain{height:auto;max-height:96%}
+}
+/* 세로로 긴 창과 태블릿: 휴대폰처럼 한 줄로 쌓고 가운데 정렬 */
+@media(min-width:541px) and (min-height:481px) and (max-aspect-ratio:4/5){
+ #title .in{grid-template:"t" auto "x" auto "b" minmax(0,1fr)/minmax(0,1fr);gap:2vh 0;padding:3vh 5vw 0;font-size:max(9px,calc(min(2.9vw,1.95vh)*var(--전체크기)))}
+ #title h1{font-size:calc(min(19vw,14vh)*var(--제목크기))}
+ #title .bd{width:min(27em,100%);justify-self:center;justify-content:flex-start;padding:0;gap:calc(var(--g)*.8)}
+ #title .lead span{display:inline-block}#title .how{grid-template-columns:1fr 1fr;gap:calc(var(--g)*.5) 1em}
+ #title form{width:100%;flex-wrap:nowrap}#title form label{flex:1;width:auto}#title form #on,#title form #hb{flex:none}
+ #title #brain{height:100%;max-height:none;align-self:stretch}
+}
+@media(max-width:540px),(min-height:481px) and (max-aspect-ratio:4/5){
+ #title .bd{text-align:center}#title .how b{display:table;margin:0 auto .15em}#title form label{text-align:left}#title .lead{font-size:min(1.45em,5vw)}
+}
+@media(max-width:540px){#title .lead{font-size:clamp(15px,4.6vw,23px)}#title .how{font-size:clamp(12.5px,3.2vw,16px)}#title .how b{font-size:.96em}#title .sigh,#title form label{font-size:clamp(14px,3.6vw,17px)}}
+@media(max-width:350px){#title form{gap:6px}#title form input{padding:4px 8px}#title form #on{font-size:17px;padding-inline:9px}#title form #hb{font-size:14px;padding-inline:7px}}
 </style>
 <div class="scr" id="title"><div class="in">
  <div><h1 aria-label="도파민이 부족해!"><i data-t="도" aria-hidden="true">도</i><i data-t="파" aria-hidden="true">파</i><i data-t="민" aria-hidden="true">민</i><i data-t="이" aria-hidden="true">이</i><br><i data-t="부" aria-hidden="true">부</i><i data-t="족" aria-hidden="true">족</i><i data-t="해" aria-hidden="true">해</i><i data-t="!" aria-hidden="true">!</i></h1>
- <div class="bd"><p class="lead">오늘 안에 칼퇴하자.</p>
- <p class="rule"><span>팀장님께 걸리면 삼진아웃,,</span> <span>회장님께는 들키면 안돼요!</span></p>
+ <div class="bd"><p class="lead"><span>대리님! 퇴근시간 전까지</span> <span>보고서 끝낼 수 있죠?</span></p>
  <ul class="how">
-  <li><b>방향키</b> 이동 (WASD도 됨)</li>
+  <li class="kb"><b>마우스</b> 커서를 따라 이동</li><li class="tc"><b>조이스틱</b> 이동</li>
   <li><b>내 자리</b> 앉으면 저절로 일하기</li>
-  <li><b>스페이스바</b> 연타해서 잼얘를 사수하세요</li>
-  <li><b>Esc</b> 멈추기, 나가기</li>
+  <li class="kb"><b>클릭</b> 연타해서 잼얘를 사수하세요</li><li class="tc"><b>말걸기 버튼</b> 가까이 가서 잼얘 듣기</li>
+  <li class="kb"><b>Esc</b> 멈추기, 나가기</li><li class="tc"><b>멈춤 버튼</b> 멈추기, 나가기</li>
  </ul>
- <form id="go"><label for="nm">내 이름<input id="nm" maxlength="6" autocomplete="off"></label><button id="on" disabled>출근하기</button></form><p class="sigh">어떻게 사람이 일만 하고 삽니까,,,</p><p id="nogl" hidden>이 브라우저에서는 3D 화면을 열 수 없어요. 크롬에서 열어 주세요.</p></div></div>
+ <form id="go"><label for="nm">내 이름<input id="nm" maxlength="6" autocomplete="off"></label><button id="on" disabled>출근하기</button><button id="hb" type="button">게임 방법</button></form><p class="sigh">어떻게 사람이 일만 하고 삽니까,,,</p><p id="nogl" hidden>이 브라우저에서는 3D 화면을 열 수 없어요. 크롬에서 열어 주세요.</p></div></div>
  <svg id="brain" viewBox="0 -112 392 478" preserveAspectRatio="xMidYMax meet" role="img" aria-label="머릿속이 온통 놀 궁리인 직장인의 뇌">
   <path fill="#fff" d="M148.8 379.1C147.1 378.4 146.1 373.0 145.6 362.4C145.4 359.2 144.8 355.4 144.1 353.2C141.6 345.0 133.6 342.1 120.8 344.9C112.7 346.7 108.7 347.4 102.7 348.3C90.8 349.9 82.0 347.7 75.8 341.4C67.8 333.5 64.9 324.0 66.3 311.2C66.6 309.0 66.7 307.6 66.6 306.9C66.5 306.3 66.6 305.0 66.7 304.0C67.0 301.5 66.7 296.6 66.2 295.3C65.5 293.4 64.8 292.9 61.6 291.7C55.8 289.5 53.6 286.6 53.7 281.0C53.7 277.6 54.1 275.9 55.8 272.7C56.9 270.8 56.9 270.7 55.4 268.8C51.4 263.9 51.6 259.1 55.8 254.9C56.9 253.8 58.0 252.5 58.3 252.1C59.9 249.7 57.8 247.1 53.8 246.4C48.0 245.3 46.9 245.0 43.8 243.5C30.5 236.7 29.8 226.1 41.8 211.2C42.8 209.9 44.3 208.1 45.1 207.1C45.9 206.1 46.9 204.9 47.3 204.5C47.7 204.1 49.9 201.1 52.3 197.9C54.7 194.7 57.4 191.2 58.2 190.1C63.4 183.4 67.3 177.2 67.8 174.5C68.3 172.3 67.9 169.2 66.1 160.0C65.9 158.9 65.4 156.7 65.2 155.2C64.3 150.5 63.7 147.3 63.2 145.1C62.9 143.9 62.6 142.2 62.6 141.3C62.5 140.5 62.3 139.0 62.2 138.0C61.8 136.0 61.8 133.3 62.3 129.4C62.4 128.2 62.6 126.1 62.7 124.8C62.8 123.4 62.9 121.8 63.1 121.3C63.2 120.8 63.4 119.8 63.5 119.1C64.8 109.4 68.9 95.2 73.0 85.9C77.2 76.6 81.3 70.4 88.3 62.3C89.2 61.3 90.7 59.6 91.6 58.6C93.3 56.5 99.9 50.4 103.6 47.4C104.1 47.0 105.3 46.0 106.2 45.2C107.0 44.5 108.2 43.6 108.8 43.2C109.3 42.8 111.0 41.6 112.4 40.6C113.9 39.5 115.8 38.3 116.6 37.7C117.4 37.2 119.1 36.1 120.3 35.3C121.6 34.5 123.9 33.2 125.5 32.3C127.1 31.4 128.8 30.5 129.2 30.3C130.5 29.4 138.8 25.5 143.2 23.6C149.2 21.0 159.9 17.6 167.2 15.9C171.1 15.0 178.4 13.7 181.7 13.3C182.5 13.2 183.7 13.0 184.2 12.9C184.7 12.8 186.1 12.6 187.3 12.5C188.6 12.4 190.4 12.2 191.4 12.0C193.9 11.5 203.1 11.3 210.3 11.4C213.2 11.5 216.3 11.5 217.2 11.5C219.2 11.5 222.4 11.7 224.5 12.1C225.3 12.2 227.0 12.4 228.4 12.5C229.7 12.6 231.3 12.8 231.9 12.9C232.4 13.0 234.0 13.3 235.2 13.4C236.5 13.6 238.8 13.9 240.2 14.1C241.7 14.3 243.2 14.5 243.6 14.6C246.8 15.0 256.9 17.2 260.8 18.3C261.7 18.6 263.9 19.2 265.8 19.6C267.6 20.0 270.6 20.9 272.4 21.4C274.2 22.0 276.6 22.7 277.7 23.1C278.8 23.4 280.6 24.0 281.7 24.4C282.8 24.9 284.7 25.5 285.8 25.9C286.8 26.4 288.7 27.0 289.8 27.4C292.3 28.3 293.6 28.8 295.4 29.7C296.2 30.0 297.9 30.8 299.3 31.4C303.6 33.3 305.1 34.0 306.9 34.9C310.7 37.1 311.3 37.4 312.5 37.9C313.8 38.5 316.2 39.9 318.0 41.1C318.6 41.5 319.6 42.1 320.2 42.4C322.2 43.5 325.8 45.8 327.3 46.9C328.1 47.5 329.3 48.4 330.1 48.9C333.2 51.1 337.4 54.3 339.0 55.7C339.6 56.2 340.6 57.0 341.2 57.4C343.6 59.2 353.3 68.8 355.9 71.9C356.8 73.0 357.6 73.9 357.7 73.9C357.8 74.0 360.3 77.0 362.2 79.3C362.6 79.8 363.6 81.2 364.3 82.3C365.1 83.5 366.5 85.4 367.3 86.6C370.7 91.6 375.5 100.2 377.7 105.3C378.1 106.2 378.8 107.9 379.3 109.2C380.8 112.6 380.9 112.9 382.4 117.6C385.4 126.8 387.8 137.5 388.4 145.2C388.5 145.9 388.6 147.5 388.7 148.8C389.3 154.5 389.4 156.1 389.4 162.8C389.4 169.7 389.3 171.2 388.7 177.0C387.5 190.1 386.0 197.0 382.1 209.2C378.5 220.6 373.2 230.9 365.8 241.0C362.0 246.2 352.0 257.2 347.2 261.5C346.0 262.6 344.3 264.1 343.4 265.0C342.4 265.9 341.0 267.2 340.2 267.9C339.4 268.5 338.3 269.5 337.8 270.0C337.2 270.5 335.8 271.7 334.7 272.6C333.5 273.6 331.5 275.2 330.2 276.3C329.0 277.3 326.9 279.0 325.6 280.1C324.3 281.1 322.4 282.7 321.3 283.6C320.3 284.5 319.0 285.5 318.4 286.0C317.9 286.4 316.6 287.5 315.5 288.5C314.4 289.5 312.8 290.9 311.9 291.6C305.5 296.9 300.7 303.5 299.9 308.3C298.2 317.9 301.9 327.6 310.8 336.7C313.6 339.6 313.9 340.4 312.7 341.5C312.0 342.2 315.5 341.3 231.1 360.8C148.9 379.7 149.6 379.5 148.8 379.1Z"/>
   <path fill="#fff" d="M147 370L310.500 337Q334 362 350 560H158Z"/><path fill="none" stroke="#17315c" stroke-width="3.6" d="M148.500 375L158 560M310.500 339Q334 362 350 560"/><path fill="#17315c" fill-rule="evenodd" d="M148.4 378.8C147.1 378.0 146.0 371.9 145.6 362.4C145.4 359.2 144.8 355.4 144.1 353.2C141.6 345.0 133.6 342.1 120.8 344.9C112.7 346.7 108.7 347.4 102.7 348.3C90.8 349.9 82.0 347.7 75.8 341.4C67.8 333.5 64.9 324.0 66.3 311.2C66.6 309.0 66.7 307.6 66.6 306.9C66.5 306.3 66.6 305.0 66.7 304.0C67.0 301.5 66.7 296.6 66.2 295.3C65.5 293.4 64.8 292.9 61.6 291.7C55.8 289.5 53.6 286.6 53.7 281.0C53.7 277.6 54.1 275.9 55.8 272.7C56.9 270.8 56.9 270.7 55.4 268.8C51.4 263.9 51.6 259.1 55.8 254.9C56.9 253.8 58.0 252.5 58.3 252.1C59.9 249.7 57.8 247.1 53.8 246.4C48.0 245.3 46.9 245.0 43.8 243.5C30.5 236.7 29.8 226.1 41.8 211.2C42.8 209.9 44.3 208.1 45.1 207.1C45.9 206.1 46.9 204.9 47.3 204.5C47.7 204.1 49.9 201.1 52.3 197.9C54.7 194.7 57.4 191.2 58.2 190.1C63.4 183.4 67.3 177.2 67.8 174.5C68.3 172.3 67.9 169.2 66.1 160.0C65.9 158.9 65.4 156.7 65.2 155.2C64.3 150.5 63.7 147.3 63.2 145.1C62.9 143.9 62.6 142.2 62.6 141.3C62.5 140.5 62.3 139.0 62.2 138.0C61.8 136.0 61.8 133.3 62.3 129.4C62.4 128.2 62.6 126.1 62.7 124.8C62.8 123.4 62.9 121.8 63.1 121.3C63.2 120.8 63.4 119.8 63.5 119.1C64.8 109.4 68.9 95.2 73.0 85.9C77.2 76.6 81.3 70.4 88.3 62.3C89.2 61.3 90.7 59.6 91.6 58.6C93.3 56.5 99.9 50.4 103.6 47.4C104.1 47.0 105.3 46.0 106.2 45.2C107.0 44.5 108.2 43.6 108.8 43.2C109.3 42.8 111.0 41.6 112.4 40.6C113.9 39.5 115.8 38.3 116.6 37.7C117.4 37.2 119.1 36.1 120.3 35.3C121.6 34.5 123.9 33.2 125.5 32.3C127.1 31.4 128.8 30.5 129.2 30.3C130.5 29.4 138.8 25.5 143.2 23.6C149.2 21.0 159.9 17.6 167.2 15.9C171.1 15.0 178.4 13.7 181.7 13.3C182.5 13.2 183.7 13.0 184.2 12.9C184.7 12.8 186.1 12.6 187.3 12.5C188.6 12.4 190.4 12.2 191.4 12.0C193.9 11.5 203.1 11.3 210.3 11.4C213.2 11.5 216.3 11.5 217.2 11.5C219.2 11.5 222.4 11.7 224.5 12.1C225.3 12.2 227.0 12.4 228.4 12.5C229.7 12.6 231.3 12.8 231.9 12.9C232.4 13.0 234.0 13.3 235.2 13.4C236.5 13.6 238.8 13.9 240.2 14.1C241.7 14.3 243.2 14.5 243.6 14.6C246.8 15.0 256.9 17.2 260.8 18.3C261.7 18.6 263.9 19.2 265.8 19.6C267.6 20.0 270.6 20.9 272.4 21.4C274.2 22.0 276.6 22.7 277.7 23.1C278.8 23.4 280.6 24.0 281.7 24.4C282.8 24.9 284.7 25.5 285.8 25.9C286.8 26.4 288.7 27.0 289.8 27.4C292.3 28.3 293.6 28.8 295.4 29.7C296.2 30.0 297.9 30.8 299.3 31.4C303.6 33.3 305.1 34.0 306.9 34.9C310.7 37.1 311.3 37.4 312.5 37.9C313.8 38.5 316.2 39.9 318.0 41.1C318.6 41.5 319.6 42.1 320.2 42.4C322.2 43.5 325.8 45.8 327.3 46.9C328.1 47.5 329.3 48.4 330.1 48.9C333.2 51.1 337.4 54.3 339.0 55.7C339.6 56.2 340.6 57.0 341.2 57.4C343.6 59.2 353.3 68.8 355.9 71.9C356.8 73.0 357.6 73.9 357.7 73.9C357.8 74.0 360.3 77.0 362.2 79.3C362.6 79.8 363.6 81.2 364.3 82.3C365.1 83.5 366.5 85.4 367.3 86.6C370.7 91.6 375.5 100.2 377.7 105.3C378.1 106.2 378.8 107.9 379.3 109.2C380.8 112.6 380.9 112.9 382.4 117.6C385.4 126.8 387.8 137.5 388.4 145.2C388.5 145.9 388.6 147.5 388.7 148.8C389.3 154.5 389.4 156.1 389.4 162.8C389.4 169.7 389.3 171.2 388.7 177.0C387.5 190.1 386.0 197.0 382.1 209.2C378.5 220.6 373.2 230.9 365.8 241.0C362.0 246.2 352.0 257.2 347.2 261.5C346.0 262.6 344.3 264.1 343.4 265.0C342.4 265.9 341.0 267.2 340.2 267.9C339.4 268.5 338.3 269.5 337.8 270.0C337.2 270.5 335.8 271.7 334.7 272.6C333.5 273.6 331.5 275.2 330.2 276.3C329.0 277.3 326.9 279.0 325.6 280.1C324.3 281.1 322.4 282.7 321.3 283.6C320.3 284.5 319.0 285.5 318.4 286.0C317.9 286.4 316.6 287.5 315.5 288.5C314.4 289.5 312.8 290.9 311.9 291.6C305.5 296.9 300.7 303.5 299.9 308.3C298.2 317.9 301.9 327.6 310.8 336.7C313.6 339.6 313.9 340.4 312.5 341.6C311.2 342.7 310.0 341.8 305.4 336.4C296.4 325.9 293.3 312.2 297.8 302.7C299.9 298.3 306.0 291.3 311.8 286.8C313.3 285.5 314.7 284.3 318.1 281.4C319.0 280.7 320.6 279.4 321.7 278.5C323.8 276.8 328.2 273.1 330.6 271.1C331.5 270.3 333.2 268.9 334.5 267.8C351.9 253.4 365.2 237.8 372.5 223.2C374.9 218.4 376.0 215.6 379.2 206.6C380.6 202.3 383.2 191.3 383.8 186.8C383.8 186.3 384.0 185.3 384.2 184.6C384.3 183.8 384.6 182.3 384.7 181.2C384.8 180.0 384.9 178.7 385.0 178.2C385.9 173.4 385.9 152.3 385.0 147.2C384.9 146.7 384.8 145.4 384.7 144.4C384.6 143.4 384.4 141.9 384.2 141.0C384.0 140.1 383.7 138.8 383.6 138.0C383.1 134.9 382.5 131.7 382.2 130.5C382.0 129.8 381.8 128.8 381.7 128.2C381.2 125.8 379.4 119.8 378.3 116.8C377.8 115.6 377.2 113.9 377.0 113.2C375.6 109.2 371.9 101.5 368.1 94.9C365.6 90.4 359.8 82.2 357.3 79.4C356.9 79.0 356.2 78.2 355.8 77.7C352.4 73.5 345.5 66.2 341.9 63.2C336.3 58.3 335.5 57.7 330.1 53.6C325.9 50.4 318.0 45.3 314.2 43.2C313.2 42.6 311.2 41.5 309.8 40.7C305.5 38.4 298.2 34.9 294.8 33.6C294.2 33.4 291.9 32.4 289.8 31.5C285.3 29.6 283.3 28.9 276.5 26.7C269.4 24.5 269.0 24.4 267.9 24.2C267.4 24.1 266.2 23.7 265.2 23.4C264.3 23.1 262.7 22.7 261.6 22.4C260.5 22.2 259.5 21.9 259.3 21.8C258.7 21.6 254.4 20.6 251.8 20.0C247.2 19.0 239.8 17.7 237.8 17.5C237.1 17.4 235.6 17.2 234.7 17.0C233.8 16.8 232.6 16.7 232.0 16.7C231.5 16.7 230.1 16.5 229.0 16.3C227.9 16.1 226.0 16.0 224.9 15.9C223.8 15.9 221.9 15.7 220.8 15.5C217.4 15.1 197.5 15.1 194.9 15.5C193.8 15.7 192.4 15.8 191.7 15.8C190.4 15.8 186.2 16.3 181.7 17.0C180.4 17.2 179.1 17.4 178.7 17.4C178.3 17.5 176.9 17.7 175.6 18.0C174.3 18.3 172.5 18.6 171.5 18.8C167.7 19.6 166.5 19.9 163.8 20.7C156.0 23.0 151.5 24.4 149.2 25.4C148.0 26.0 146.3 26.6 145.4 26.9C141.9 28.2 130.5 33.6 127.0 35.7C126.4 36.1 125.3 36.7 124.5 37.2C122.7 38.2 117.8 41.3 115.3 43.2C114.3 43.9 112.9 44.9 112.2 45.4C110.1 46.9 108.4 48.2 107.5 49.1C107.0 49.6 106.0 50.4 105.2 51.0C103.3 52.5 97.3 58.2 94.3 61.4C91.9 64.0 91.3 64.6 88.5 67.8C87.1 69.5 84.2 73.5 82.0 76.8C77.2 84.0 71.5 98.5 68.9 110.3C67.7 115.4 67.5 116.5 67.2 118.8C67.0 120.2 66.7 122.5 66.5 124.0C65.8 129.0 65.9 138.7 66.7 143.8C67.5 148.9 68.8 155.1 69.6 158.3C69.8 159.2 70.1 161.0 70.3 162.3C70.5 163.7 70.8 165.4 71.0 166.2C73.1 175.4 71.4 179.3 56.8 198.2C55.6 199.8 53.9 202.0 53.0 203.2C51.0 205.9 49.0 208.4 48.0 209.4C45.8 211.7 40.6 219.1 39.2 221.9C36.5 227.2 36.4 231.9 38.9 235.2C41.0 237.9 46.9 241.2 50.8 241.9C58.8 243.3 61.9 245.3 62.5 249.4C62.9 252.2 62.0 254.2 58.7 257.5C54.8 261.3 55.6 265.3 61.0 268.4C63.4 269.8 63.5 270.5 61.5 272.0C58.9 273.9 57.2 277.3 57.2 280.5C57.2 284.6 58.6 286.4 63.5 288.4C68.3 290.4 69.5 292.0 70.4 297.3C70.8 299.4 70.7 305.3 70.3 308.2C70.1 309.1 70.0 310.8 70.0 311.8C70.0 312.9 69.9 314.4 69.7 315.2C69.5 316.6 69.5 317.0 69.8 319.2C69.9 320.5 70.1 322.3 70.2 323.2C70.6 327.9 73.7 333.9 78.0 338.5C82.7 343.5 89.8 345.7 98.5 344.8C99.8 344.6 101.5 344.5 102.2 344.5C102.9 344.5 104.0 344.4 104.8 344.2C105.5 344.0 106.5 343.8 107.1 343.8C107.6 343.7 108.9 343.5 110.0 343.3C111.1 343.0 112.7 342.7 113.7 342.6C114.6 342.4 116.7 342.0 118.2 341.7C126.3 339.8 130.3 339.6 136.3 341.0C145.0 343.0 148.6 349.6 149.3 364.9C149.4 366.9 149.6 369.1 149.8 370.1C150.0 371.0 150.2 372.5 150.3 373.3C150.4 374.1 150.7 375.3 150.8 376.0C151.5 378.8 150.4 380.1 148.4 378.8ZM302.7 270.3C295.4 269.5 290.8 265.3 286.8 256.3C278.6 237.7 279.1 228.0 288.6 217.9C294.9 211.2 304.8 205.8 311.5 205.4C318.9 205.0 333.8 211.7 339.4 217.9C345.0 224.2 347.9 230.3 348.6 237.4C349.8 249.5 339.6 262.6 324.7 268.1C322.3 269.0 321.6 269.1 317.7 269.8C314.1 270.4 306.1 270.7 302.7 270.3ZM317.1 267.6C334.3 264.8 348.2 250.2 346.3 237.0C344.2 222.8 333.2 212.1 316.9 208.6C307.3 206.5 298.7 210.4 288.4 221.7C281.0 229.7 281.8 241.3 290.8 259.2C293.0 263.7 296.3 266.4 301.1 267.7C303.1 268.2 313.7 268.1 317.1 267.6ZM260.9 262.3C256.8 262.3 253.3 262.2 253.2 262.1C253.1 262.1 251.9 261.9 250.5 261.7C238.2 260.1 225.2 253.5 210.8 241.6C204.2 236.1 196.3 228.0 190.8 221.2C190.3 220.6 189.5 219.7 189.1 219.2C188.7 218.7 187.7 217.3 186.8 216.1C186.0 214.9 184.8 213.1 184.1 212.1C179.1 205.0 176.6 197.8 177.6 193.2C178.8 187.5 180.9 184.3 184.7 182.4C188.1 180.7 190.7 181.4 194.1 184.7C196.7 187.2 198.0 188.2 200.2 189.5C205.3 192.4 208.7 193.7 214.2 194.7C215.3 194.9 217.2 195.2 218.4 195.4C219.5 195.7 221.1 195.8 221.8 195.8C222.6 195.8 224.2 196.0 225.4 196.2C228.3 196.7 234.9 196.7 239.8 196.2C241.6 196.0 243.9 195.8 244.9 195.8C246.0 195.8 247.3 195.7 248.4 195.5C249.3 195.3 250.7 195.2 251.5 195.2C252.3 195.2 253.5 195.0 254.2 194.9C255.0 194.7 256.3 194.5 257.2 194.4C258.0 194.4 259.4 194.1 260.2 193.9C265.8 192.3 281.2 192.3 286.1 193.9C295.1 196.7 295.9 205.9 287.8 214.3C280.0 222.4 275.6 232.6 275.9 241.5C276.0 245.4 276.5 247.8 278.3 253.6C279.7 258.0 278.1 260.5 272.9 261.7C269.9 262.5 269.8 262.5 260.9 262.3ZM271.2 259.6C276.4 258.6 277.0 257.6 275.6 252.7C274.9 250.4 274.5 248.6 273.8 245.4C273.5 243.8 273.6 237.3 274.0 235.4C274.2 234.5 274.4 233.5 274.4 233.1C274.6 231.9 275.9 228.4 277.1 225.8C279.0 221.6 281.3 218.3 285.9 213.0C288.5 210.1 288.8 209.6 289.4 208.3C292.8 201.0 290.9 197.2 283.0 195.4C281.0 194.9 270.2 195.0 267.2 195.5C266.0 195.7 264.7 195.8 264.4 195.8C264.0 195.8 262.7 196.0 261.5 196.2C260.3 196.5 258.9 196.7 258.5 196.7C258.1 196.7 257.0 196.8 256.1 197.0C255.3 197.2 253.8 197.3 252.9 197.4C252.0 197.5 250.6 197.7 249.8 197.9C248.8 198.1 247.9 198.2 246.6 198.2C245.6 198.2 243.8 198.3 242.8 198.4C232.5 199.6 219.7 198.8 210.9 196.4C202.5 194.1 198.5 191.9 192.7 186.5C187.2 181.2 181.0 185.0 180.0 194.2C179.5 198.9 181.4 204.2 186.1 211.0C186.7 211.9 187.7 213.3 188.3 214.2C189.6 216.1 191.4 218.4 192.7 219.8C193.2 220.4 194.0 221.5 194.6 222.2C196.7 224.9 205.4 233.8 208.6 236.6C213.2 240.5 214.0 241.3 215.8 242.6C216.9 243.4 218.2 244.4 218.8 244.8C219.4 245.2 220.3 245.8 220.7 246.2C221.6 246.9 223.3 248.1 226.1 249.8C235.4 255.6 244.3 258.8 252.4 259.4C254.1 259.6 255.6 259.7 255.7 259.8C256.5 260.3 268.1 260.1 271.2 259.6ZM339.6 212.1C339.1 212.0 337.7 211.4 336.5 210.8C329.9 207.8 323.2 205.5 317.2 204.1C313.1 203.1 311.9 203.0 308.1 202.8C302.3 202.6 299.3 201.8 296.6 199.7C290.5 194.8 288.9 187.7 292.2 180.1C293.3 177.7 297.5 169.6 298.6 167.9C302.5 161.5 305.8 152.7 306.9 145.5C307.1 144.5 307.3 143.4 307.3 142.9C307.4 142.5 307.4 138.6 307.4 134.3C307.3 123.9 307.6 119.8 308.9 117.4C310.5 114.4 314.1 109.6 316.9 106.7C326.6 96.8 334.0 93.5 341.6 95.8C353.4 99.3 365.5 126.0 361.6 140.3C360.7 144.0 359.8 145.8 357.7 148.8C352.7 155.8 354.2 160.7 361.4 161.3C367.6 161.9 372.2 167.4 373.4 175.5C373.5 176.5 373.8 177.8 373.9 178.4C374.2 179.9 374.2 182.7 373.9 184.4C373.8 185.2 373.6 186.5 373.4 187.4C371.7 198.3 363.2 207.9 352.6 210.8C348.4 212.0 341.5 212.7 339.6 212.1ZM345.4 209.8C359.9 208.5 370.7 198.0 371.5 184.3C372.3 171.8 368.3 164.2 360.5 163.7C352.1 163.1 350.0 155.3 356.0 147.2C362.3 138.7 361.1 125.4 352.7 109.8C343.0 91.8 328.5 93.7 313.2 115.0C309.7 120.0 309.5 121.2 309.4 134.8C309.4 149.0 308.7 152.1 303.2 164.2C302.6 165.5 300.0 170.3 297.5 174.6C295.5 178.3 293.8 182.2 293.4 184.3C292.7 188.1 292.7 187.6 293.2 189.8C294.9 197.4 298.8 200.2 308.3 200.5C315.9 200.8 323.3 202.7 334.1 207.2C335.8 207.9 337.6 208.7 338.1 209.0C340.2 210.0 341.0 210.1 345.4 209.8ZM133.9 206.9C133.5 206.5 133.6 205.9 134.6 204.5C137.6 200.0 136.2 197.1 130.0 194.8C125.3 193.1 123.2 190.4 123.7 186.7C123.9 185.2 123.7 184.7 122.7 183.4C121.9 182.2 122.4 181.6 125.8 179.8C129.7 177.8 130.5 178.1 129.8 181.1C129.6 181.7 129.4 182.7 129.3 183.4C129.0 185.7 128.5 186.3 127.0 186.4C125.8 186.6 125.5 186.8 125.5 187.8C125.5 190.0 127.4 191.8 131.2 193.1C136.6 195.0 139.0 198.3 137.8 202.3C136.8 205.4 134.8 207.8 133.9 206.9ZM254.4 192.9C254.4 192.8 249.6 192.8 243.8 192.7C234.4 192.7 233.0 192.6 230.5 192.3C229.0 192.2 227.3 192.0 226.7 192.0C226.1 192.0 225.0 191.9 224.2 191.7C223.4 191.5 222.2 191.3 221.6 191.2C220.9 191.2 219.6 191.0 218.7 190.8C217.7 190.5 216.5 190.3 216.1 190.3C215.6 190.2 214.7 190.0 214.1 189.8C213.5 189.6 212.6 189.4 212.1 189.3C205.8 188.2 195.9 183.8 190.5 179.9C179.8 172.2 173.5 164.0 168.8 152.0C168.5 151.0 168.1 150.2 168.0 150.2C167.7 150.2 167.8 152.0 168.2 153.3C168.3 154.0 168.5 155.0 168.6 155.6C168.6 156.1 168.8 157.3 169.0 158.1C169.2 159.0 169.3 160.1 169.3 160.5C169.3 161.0 169.5 162.3 169.7 163.5C170.5 167.2 170.4 174.3 169.6 177.5C167.7 185.4 154.4 190.1 145.2 186.1C140.1 183.8 137.9 180.6 137.7 174.6C137.3 167.1 133.8 164.6 127.6 167.6C120.1 171.1 114.6 170.7 106.5 166.1C102.9 164.0 99.2 160.9 96.9 158.0C96.2 157.0 95.2 155.8 94.7 155.1C87.5 146.6 84.1 137.7 86.3 133.0C87.9 129.4 94.6 127.3 99.5 128.9C102.9 130.0 115.3 130.1 120.6 129.1C121.3 128.9 122.6 128.8 123.5 128.7C125.8 128.4 130.4 127.5 133.7 126.7C134.6 126.5 135.7 126.3 136.2 126.3C136.7 126.3 137.7 126.2 138.5 126.0C141.1 125.4 149.6 125.5 152.5 126.2C159.1 127.7 163.9 132.3 164.5 137.5C164.7 139.4 164.9 140.3 165.5 141.8C166.4 144.3 166.5 143.6 166.6 136.5C166.6 131.6 166.6 131.4 167.0 129.8C167.3 129.0 167.5 127.9 167.6 127.5C168.0 124.9 169.3 120.9 170.8 117.7C174.3 110.4 179.8 105.8 189.3 102.0C193.6 100.3 203.4 97.3 206.2 96.8C207.0 96.6 208.0 96.4 208.4 96.3C209.5 95.9 217.5 94.6 219.3 94.4C220.1 94.3 221.3 94.1 222.0 94.0C222.9 93.7 224.3 93.6 227.2 93.5C229.3 93.4 231.8 93.2 232.7 93.1C234.7 92.8 238.8 92.8 241.3 93.1C242.4 93.2 244.7 93.4 246.5 93.5C248.5 93.6 250.1 93.7 250.7 93.9C251.2 94.1 252.6 94.3 253.9 94.5C258.3 95.1 263.4 96.5 267.1 97.9C278.7 102.7 287.5 110.5 294.2 122.1C299.6 131.3 302.5 142.8 301.7 151.0C301.6 152.1 301.4 153.7 301.3 154.8C300.1 171.3 282.4 189.4 264.4 192.5C262.5 192.8 254.7 193.1 254.4 192.9ZM258.4 190.5C269.9 190.1 277.9 186.6 286.7 178.1C298.9 166.2 302.5 151.3 297.2 134.2C292.3 118.2 278.9 103.8 264.7 99.4C256.4 96.8 250.9 95.8 241.4 95.3C218.9 94.1 187.8 102.0 178.0 111.2C171.2 117.7 167.4 131.2 169.0 143.0C171.5 161.2 186.2 178.4 204.7 184.8C205.5 185.1 206.9 185.5 207.6 185.8C212.4 187.6 219.5 189.0 227.2 189.8C229.7 190.0 231.9 190.2 232.0 190.3C232.1 190.3 235.7 190.4 239.9 190.5C251.5 190.7 254.1 190.7 258.4 190.5ZM157.1 184.6C160.1 184.0 162.6 182.8 164.7 180.8C167.9 177.8 168.6 173.9 167.5 164.3C167.0 160.0 165.2 150.9 163.7 144.7C163.2 142.9 162.8 140.8 162.7 140.1C161.7 133.1 158.3 129.8 150.7 128.3C148.3 127.9 142.5 127.8 140.2 128.2C139.4 128.4 138.3 128.5 137.8 128.6C137.2 128.6 136.2 128.8 135.5 129.0C134.8 129.2 133.6 129.4 132.8 129.6C131.9 129.7 130.3 130.0 129.2 130.2C128.1 130.4 126.3 130.6 125.2 130.8C124.1 130.9 122.6 131.1 121.9 131.2C121.2 131.4 120.2 131.5 119.7 131.5C119.2 131.5 117.5 131.7 115.8 131.8C109.3 132.6 104.5 132.4 99.2 131.1C94.2 130.0 89.8 131.2 88.4 134.1C86.9 137.2 88.5 142.2 93.2 149.2C103.5 164.7 115.1 170.6 125.8 165.8C130.7 163.5 132.8 163.4 135.7 165.1C137.6 166.3 139.2 168.6 139.5 170.8C139.6 171.4 139.8 172.6 139.9 173.3C140.1 174.1 140.3 175.6 140.3 176.6C140.8 183.0 147.9 186.4 157.1 184.6ZM130.7 177.8C129.4 177.3 128.9 174.6 129.9 173.3C131.3 171.5 133.7 171.9 134.8 174.0C136.0 176.2 133.2 178.8 130.7 177.8ZM108.0 126.2C100.5 125.6 95.8 124.4 92.6 122.1C84.5 116.4 83.8 108.0 90.4 97.2C94.5 90.7 101.4 83.3 112.2 74.0C119.2 67.9 131.9 58.5 142.6 51.4C144.3 50.2 146.6 48.7 147.7 48.0C148.7 47.3 150.8 46.0 152.2 45.1C153.7 44.2 156.3 42.6 157.9 41.6C162.3 38.9 165.0 37.5 169.0 36.2C178.6 33.1 184.4 37.8 182.8 47.3C182.5 49.1 182.5 50.1 182.5 54.6C182.5 62.4 182.9 64.3 186.3 71.5C187.8 74.7 188.4 76.2 188.7 77.5C191.4 88.2 190.0 93.0 182.5 98.9C177.3 102.9 176.3 104.0 169.6 114.0C162.7 124.3 159.5 125.3 146.9 121.4C140.0 119.3 135.5 119.5 129.8 122.2C126.4 123.8 125.9 124.0 123.5 124.6C118.7 125.9 112.8 126.5 108.0 126.2ZM116.2 123.7C117.4 123.5 118.5 123.3 118.8 123.3C120.3 123.3 125.7 121.6 128.4 120.2C134.9 116.9 139.4 116.8 149.7 119.8C159.1 122.5 161.8 121.4 167.7 112.7C174.1 103.2 175.8 101.1 180.2 97.7C184.9 94.1 186.7 91.8 187.3 88.7C187.7 86.9 187.8 85.3 187.7 84.3C187.6 83.7 187.4 82.6 187.3 81.8C187.0 79.2 186.1 76.6 184.3 72.8C181.9 67.8 181.0 65.1 180.5 61.5C180.1 59.0 180.2 49.2 180.6 46.4C181.9 36.7 174.6 34.9 162.3 41.8C157.4 44.6 152.9 47.3 149.1 49.9C147.9 50.8 145.4 52.4 143.5 53.6C139.6 56.2 134.6 59.7 131.3 62.1C130.1 63.0 128.1 64.4 127.0 65.3C122.5 68.6 120.7 70.0 114.3 75.3C109.6 79.2 108.2 80.5 103.1 85.7C86.8 102.1 83.9 113.6 94.4 120.4C98.6 123.2 109.5 124.8 116.2 123.7ZM297.9 117.9C295.0 117.0 293.1 115.1 290.6 111.1C289.0 108.4 285.0 104.4 282.1 102.5C278.8 100.3 274.9 98.1 272.9 97.2C271.8 96.7 270.0 95.9 268.9 95.4C266.3 94.3 262.1 92.7 259.6 91.9C255.4 90.7 251.2 89.5 249.8 89.1C248.4 88.7 245.6 88.1 242.8 87.6C242.1 87.4 240.5 87.1 239.3 86.9C238.2 86.7 236.5 86.4 235.5 86.3C234.5 86.2 233.2 86.0 232.5 85.9C229.8 85.4 216.2 85.3 212.3 85.8C208.1 86.4 201.3 85.5 198.3 84.0C193.3 81.7 190.9 78.3 187.3 68.8C183.8 59.5 185.8 46.3 191.7 39.7C195.2 35.8 200.9 33.1 206.9 32.5C207.8 32.4 209.0 32.3 209.6 32.2C211.6 31.8 218.0 31.8 222.0 32.1C224.1 32.2 227.1 32.4 228.8 32.5C230.4 32.6 232.5 32.8 233.3 32.9C234.2 33.0 235.2 33.2 235.6 33.2C238.3 33.2 247.7 35.3 253.2 37.1C253.9 37.3 255.1 37.7 255.9 37.9C258.6 38.7 264.5 42.0 265.9 43.5C267.2 44.9 267.8 46.2 268.8 50.2C270.8 57.5 271.9 58.8 274.6 56.8C275.2 56.4 276.2 55.6 277.0 55.0C280.3 52.6 284.5 51.5 288.2 52.2C302.2 55.0 314.1 62.5 321.0 73.0C322.8 75.8 325.0 80.1 325.2 81.6C326.6 88.6 325.9 91.3 320.9 98.6C313.3 109.6 312.5 110.6 309.5 113.3C304.7 117.5 301.0 119.0 297.9 117.9ZM302.4 115.2C307.0 113.5 315.1 104.3 321.4 93.4C325.5 86.5 323.6 79.0 315.3 69.4C311.0 64.4 301.1 58.2 294.7 56.3C294.1 56.2 292.9 55.8 292.2 55.6C285.9 53.8 281.4 54.5 277.0 58.0C271.9 62.1 269.4 61.0 267.4 53.7C265.7 47.4 265.3 46.3 264.1 45.1C261.1 42.0 251.2 38.2 242.0 36.7C240.3 36.4 237.9 36.0 236.7 35.7C235.4 35.5 234.0 35.3 233.6 35.3C233.1 35.3 231.9 35.2 230.9 35.1C227.3 34.6 226.5 34.5 221.2 34.3C201.6 33.6 192.7 37.6 189.6 48.4C186.5 59.1 187.1 63.6 193.2 76.3C196.0 82.2 202.4 84.3 214.6 83.3C219.8 82.9 224.7 82.9 227.7 83.2C228.8 83.4 230.3 83.5 231.1 83.5C231.8 83.5 233.0 83.6 233.8 83.8C234.5 83.9 235.9 84.1 237.0 84.3C242.4 84.9 246.2 85.7 251.9 87.3C265.8 91.1 274.3 94.6 282.1 99.7C287.6 103.4 289.3 105.1 293.0 110.5C296.2 115.3 298.8 116.6 302.4 115.2Z"/>
@@ -131,7 +220,7 @@ h1 i:nth-of-type(2n){animation-name:wob2;animation-duration:1.15s}h1 i:nth-of-ty
   <text id="bubt" font-family="'Black Han Sans','Noto Sans KR',sans-serif" text-anchor="middle" fill="#17315c" font-size="23"></text></g>
  </svg>
 </div></div>
-<div class="scr" id="end" hidden><div class="in"><canvas id="face" width="600" height="600"></canvas><div><div id="res"><h2 id="et"></h2><p class="lead" id="es"></p><p class="score"><b class="n" id="sc"></b><span id="scs"></span></p><dl id="ed"></dl><button id="nego" type="button">다음 날, 연봉협의</button></div><div id="neg" hidden><h2>연봉협의</h2><p class="lead"><span id="nw"></span> <span id="nl"></span></p><p class="score"><b id="ny"></b><span id="nd"></span></p><button id="again" type="button">다시 출근하기</button></div></div></div></div>
+<div class="scr" id="end" hidden><div class="in"><canvas id="face" width="600" height="600"></canvas><div><h2 id="et"></h2><p class="why" id="es"></p><p class="lead"><span id="nw"></span> <span id="nl"></span></p><p class="score"><b id="ny"></b><span id="nd"></span></p><p class="score pt"><span>점수</span><b class="n" id="sc"></b><span id="scs"></span></p><dl id="ed"></dl><button id="again" type="button">다시 출근하기</button></div></div></div>
 <script>/**
  * @license
  * Copyright 2010-2023 Three.js Authors
@@ -145,7 +234,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],cl=(v
 const F=(s,h)=>(h?'':'700 ')+s+'px '+(h?'"Black Han Sans"':'"IBM Plex Sans KR"')+',"Noto Sans KR",sans-serif';
 
 /* ---------- 조절용 숫자 ---------- */
-const R={day:180,start:10,startQ:10,drain:.9,drainWork:1.7,workSec:45,bonusBoss:5,bonusChair:20,passQ:50,duelRate:.3,press:4.6,chat:15,gossip:20,love:35,bro:50,duelWin:25,duelLose:30};
+const R={day:180,start:30,startQ:30,drain:.9,drainWork:1.7,workSec:45,bonusBoss:5,bonusChair:20,passQ:60,duelRate:.3,listen:1,press:4.6,chat:12,gossip:16,love:28,bro:40,duelWin:20,duelLose:20,sight:TCH?100:175,loves:[4,5],bros:2}; /* sight = 팀장님, 회장님 시야 거리 (휴대폰 : PC) */
 
 /* ---------- 이야기 ---------- */
 const SUR=['이','박','최','정','윤','구','김','서','원','남궁','남','제갈'],JOB=['수석','부장','차장','과장','대리','주임','사원'];
@@ -154,6 +243,8 @@ const CHAT=['{A랑} {B가}··· 헤어졌대요 거기 팀 이제 어떡하나,
 const GOS=[['{A랑} {B가}···','헐, 진짜? 언제부터?'],['{A랑} {B가}··· 어제 같이 퇴근하더라.','방향도 반대잖아!'],['{A랑} {B가}··· 회의실에서 둘이 웃던데?','그 회의실에서 웃을 일이 뭐가 있어.'],['요새 {T} 왜저러냐.','몰라, 아침부터 휘파람 불던데.'],['요새 {T} 왜저러냐.','소개팅한대. 향수 한 통 다 쓴 듯.'],['요새 {T} 왜저러냐. 갑자기 존댓말 써.','어제 인사팀 다녀왔잖아.'],['요새 {T} 왜저러냐.','쉿, 뒤에 있어.'],['{A} 회장님 친척이래.','나 어제 커피 심부름 시켰는데…'],['이번 워크숍 장소 정해졌대.','제발 산만 아니어라. …산이야?'],['대표 번호로 치킨 시킨 사람, {A이래}.','스피커폰으로 전 직원이 들었잖아.']];
 const LOVE=['{A랑} {B가}··· 뽀뽀했다!!','{A랑} {B가}··· 손등에 결재 도장을 찍어 준다. 하트 모양으로.','{A랑} {B가}··· 회사에선 모르는 사이라더니!','{A가} {B}한테 "자기야"라고 했다!!'];
 const BRO=['{A랑} {B가}··· 의리인 줄 알았는데 사랑이었다!','{A랑} {B가}··· 넥타이를 서로 매 준다. 아주 천천히.','{A랑} {B가}··· 둘만의 악수가 있다. 마지막은 뽀뽀!','내가 뭘 본거지...??','어라..? {A랑}... {B랑}... 그렇고 그런 사이??!'];
+/* 잼얘를 듣다 말고 가 버리면 상대가 하는 말 */
+const HUH=['엥?','어디 가요?','저기요…?','아직 안 끝났는데.','헝','허, 참 나…'];
 const PUN=['바나나가 웃으면? 바나나킥!','딸기가 직장을 잃으면? 딸기시럽!','왕이 넘어지면? 킹콩!','비가 한 시간 내리면? 추적 60분!','칼퇴하세요? 칼은 두고 퇴근하세요~','소고기 먹을 사람? 좋소!'];
 
 /* ---------- 사무실 지도 ---------- */
@@ -187,7 +278,7 @@ const BOYS=[{skin:'#eab58a',hair:'#4a4440',style:'short',top:'#7b8f5a',glass:1},
 const SLOT=[[195,430],[445,430],[695,430],[195,622],[445,622],[1050,380]];
 const SEAT={x:695,y:622};
 /* 판마다 여자 3명, 남자 2명, 아저씨 1명을 뽑는다. 직급은 성별과 상관없이 섞는다. 아저씨는 브로맨스에만 나온다 */
-const BRO_RATE=.05,mix=a=>[...a].sort(()=>Math.random()-.5);
+const mix=a=>[...a].sort(()=>Math.random()-.5);
 function casting(){const u=pick(['수석','부장','차장','과장']),j=mix(JOB.filter(q=>q!=u)),s=mix(SUR);return mix([...mix(GIRLS).slice(0,3),...mix(BOYS).slice(0,2),UNCLE]).map((look,i)=>({look,nm:s[i]+' '+(look==UNCLE?u:j[i]),x:SLOT[i][0],y:SLOT[i][1],pow:rnd(14,22)}))}
 const jong=s=>(s.charCodeAt(s.length-1)-44032)%28>0;
 /* 대사의 빈칸 채우기. ex: 말하는 사람은 자기 이야기를 하지 않게 뺀다 */
@@ -195,10 +286,12 @@ function fill(t,ex=[],who){const o=who||[0,1].map(()=>'');if(!who)for(let i=0;i<
  const f=(n,p)=>n+(p=='랑'?(jong(n)?'이랑':'랑'):p=='가'?(jong(n)?'이':'가'):p=='이래'?(jong(n)?'이래':'래'):'');return t.replace(/\{([AB])(랑|가|이래)?\}/g,(_,k,p)=>f(o[k=='A'?0:1],p)).replace(/\{T\}/g,pick([...JOB,'팀장']))}
 let S,mode='title',name='',keys={},stick={x:0,y:0},T=0,shake=0,mute=false;
 
-function fresh(){S={t:0,work:0,qs:0,dop:R.start,hits:0,imm:0,stories:0,pay:0,loves:0,win:0,lose:0,gain:0,it:0,p:{x:695,y:622,ang:-Math.PI/2,dir:1,walk:0,look:LOOK.me},evs:[],spawn:1.2,pop:[],said:'',saidT:0,deck:{},duel:null,cut:null,chairT:[60,125],
+function fresh(){S={t:0,work:0,qs:0,dop:R.start,hits:0,imm:0,stories:0,pay:0,loves:0,win:0,lose:0,gain:0,it:0,p:{x:695,y:622,ang:-Math.PI/2,dir:1,walk:0,look:LOOK.me},evs:[],spawn:1.2,plan:planLove(),pop:[],said:'',saidT:0,deck:{},duel:null,cut:null,chairT:[60,125],
  crew:casting().map(({look,nm,x,y,pow})=>({sex:look.f?'f':'m',uncle:look==UNCLE,n:nm,look,x,y,stand:x>1000,want:0,home:{x,y},pow,path:[],dir:1,flee:0,walk:0,ev:null})),
  boss:{who:'boss',look:LOOK.boss,x:80,y:275,ang:0,want:0,path:[],wait:.5,sus:0,walk:0,dir:1,on:true},
  chair:{who:'chair',look:LOOK.chair,x:1090,y:596,ang:Math.PI,want:Math.PI,path:[],wait:0,sus:0,walk:0,dir:-1,on:false,left:0}}}
+/* 커플 일정: 하루를 똑같이 나눠 사내연애 R.loves번(최소, 최대)과 브로맨스 R.bros번을 섞어 배치한다. 숫자는 위의 R에서 바꾼다 */
+function planLove(){const n=R.loves[0]+Math.floor(Math.random()*(R.loves[1]-R.loves[0]+1)),k=mix([...Array(n).fill('love'),...Array(R.bros).fill('bro')]),w=(R.day-34)/k.length;return k.map((type,i)=>({type,t:5+w*(i+rnd(0,.45))}))}
 const draw1=(k,a)=>{const d=S.deck;if(!d[k]||!d[k].length)d[k]=a.map((_,i)=>i).sort(()=>Math.random()-.5);return a[d[k].pop()]};
 
 /* ---------- 소리 ---------- */
@@ -217,54 +310,54 @@ const talk=(o,s,d=5,side=0,wait=0)=>{o.talk={s,d,side,t:-wait}};
 /* 일하는 모습을 들키면(?) 보너스 봉급. 하루에 딱 한 번만 받는다 */
 const PRAISE={boss:['오, 열심히 하네!','역시 우리 팀 에이스!','보고서 기대할게요!'],chair:['자네, 아주 훌륭하군!','이런 인재가 있었나!']};
 function praise(b,dt){if(S.pay||!b.on||!S.working||!sees(b,wall)){b.pt=0;return}b.pt=(b.pt||0)+dt;if(b.pt<.5)return;const v=b.who=='chair'?R.bonusChair:R.bonusBoss;S.pay+=v;b.pt=0;pop(S.p.x,S.p.y,'보너스 +'+v+'만원','#0c8f4a');talk(b,pick(PRAISE[b.who]),2.6);[880,1175,1568].forEach((f,i)=>tone(f,.12,'square',.045,0,i*.06))}
-/* 업무를 100% 채우면 비상계단으로 조기퇴근할 수 있다. 남은 시간이 많을수록 점수가 높다 */
-const EXIT={x:1110,y:122},nowText=()=>{const m=Math.floor(540*S.t/R.day/10)*10;return(9+(m/60|0))+'시'+(m%60?' '+m%60+'분':'')};
+/* 퇴근시간 전에 보고서를 완성하면 바로 조기퇴근. 남은 시간이 많을수록 점수가 높다 */
+const nowText=()=>{const m=Math.floor(540*S.t/R.day/10)*10;return(9+(m/60|0))+'시'+(m%60?' '+m%60+'분':'')};
 const score=()=>{const q=Math.round(qual())*10,e=S.early?Math.round(540*(1-S.t/R.day))*5:0;return{e,all:Math.max(0,q+S.gain*5+S.pay*20+e-S.hits*200)}};
 /* 연봉협의: 점수 구간마다 인상률(%)과 대사. 위에서부터 처음 맞는 줄을 쓴다 */
 const PAYUP=[[3300,30,'얼마면 되겠나? 숫자만 적게.','chair','joy'],[2500,15,'다른 회사 가시면 안 돼요! 이만큼 드릴게요.','boss','joy'],[1800,8,'올해 정말 열심히 하셨네요. 잘 반영했습니다.','boss','joy'],[1200,3,'물가 오른 만큼은 올려 드릴게요.','boss',''],[1,0,'회사 사정 아시죠? 올해는 동결입니다.','boss','glare'],[0,-10,'올해는… 좀 어렵겠는데요.','boss','angry']];
 let salary=3000,last1=null;const won1=v=>v>=10000?Math.floor(v/10000)+'억'+(v%10000?' '+(v%10000).toLocaleString()+'만원':'원'):v.toLocaleString()+'만원';
 function negotiate(){const L=last1;let [,up,line,who,md]=PAYUP.find(p=>L.sc>=p[0]);if(L.k=='chair'){up=-20;line='자네 연봉은 내가 직접 깎았네.';who='chair';md='angry'}
  const from=salary,to=Math.max(2400,Math.round(from*(1+up/100)/10)*10),t0=performance.now();salary=to;portrait(LOOK[who],md,up>=8?'joy':'red');
- $('res').hidden=true;$('neg').hidden=false;$('nl').textContent='“'+line+'”';$('nw').textContent=who=='chair'?'회장님':'팀장님';$('nd').textContent='작년 '+won1(from)+(to==from?' 그대로':to>from?'에서 '+up+'% 인상':'에서 '+(from-to).toLocaleString()+'만원 삭감');$('ny').className='n '+(to>from?'up':to<from?'dn':'');
+ $('nl').textContent='“'+line+'”';$('nw').textContent=who=='chair'?'회장님':'팀장님';$('nd').textContent='작년 '+won1(from)+(to==from?' 그대로':to>from?'에서 '+up+'% 인상':'에서 '+(from-to).toLocaleString()+'만원 삭감');$('ny').className='n '+(to>from?'up':to<from?'dn':'');
  const tick=t=>{const e=cl((t-t0)/1100,0,1),k=1-(1-e)**3;$('ny').textContent=won1(Math.round(from+(to-from)*k));if(e<1){if(Math.random()<.4)tone(500+k*500*(to<from?-.6:1),.03,'square',.03);requestAnimationFrame(tick)}else to>from?sfx.get():to<from?sfx.bad():0};requestAnimationFrame(tick);
  $('again').disabled=true;setTimeout(()=>{$('again').disabled=false;$('again').focus({preventScroll:true})},1300)}
 const seated=()=>dist(S.p,SEAT)<24;
-/* 보고서 질: 10에서 시작해, 업무량이 찰 때마다 그 순간의 도파민만큼 쌓인다 (도파민 60 이상이면 최대, 끝까지 최대면 100) */
+/* 보고서 퀄리티: 30에서 시작해, 업무량이 찰 때마다 그 순간의 도파민만큼 쌓인다 (도파민 60 이상이면 최대, 끝까지 최대면 100) */
 const qual=()=>R.startQ+(100-R.startQ)*S.qs/10000;
 function walkTo(o,sp,dt){if(!o.path.length)return true;const q=o.path[0],d=dist(o,q);if(d<sp*dt+.5){o.x=q.x;o.y=q.y;o.path.shift()}else{o.x+=(q.x-o.x)/d*sp*dt;o.y+=(q.y-o.y)/d*sp*dt;if(Math.abs(q.x-o.x)>2)o.dir=q.x>o.x?1:-1;o.want=Math.atan2(q.y-o.y,q.x-o.x)}o.walk+=dt*9;return !o.path.length}
-function spawn(){const free=S.crew.filter(c=>!c.ev&&!c.path.length&&!c.flee);/* 브로맨스 5, 잼컨 40, 엿듣기 30, 사내연애 20, 나머지 5는 아무 일도 없음 */
- const r=Math.random();if(r>=.95)return;const men=free.filter(c=>c.sex=='m'),guys=men.filter(c=>!c.uncle),gals=free.filter(c=>c.sex=='f'),bro=r<BRO_RATE&&men.length>1;
- if(!bro&&r<.45||free.length<2){if(!free.length)return;const c=pick(free);const q={x:c.x,y:c.stand?c.y:c.y+38},ev={type:'chat',c:[c],x:q.x,y:q.y,on:c.stand,ttl:16,pr:0};c.ev=ev;if(!c.stand)c.path=[q];S.evs.push(ev);return}
- const type=bro||r>=.75&&guys.length&&gals.length?'love':'gossip',used=S.evs.map(e=>e.place),pl=pick(Object.keys(PLACE).filter(k=>!used.includes(k)));
+function spawn(force){const free=S.crew.filter(c=>!c.ev&&!c.path.length&&!c.flee),men=free.filter(c=>c.sex=='m'),guys=men.filter(c=>!c.uncle),gals=free.filter(c=>c.sex=='f'),bro=force=='bro';
+ if(force&&(bro?men.length<2:!guys.length||!gals.length))return false;
+ /* 평소에는 잼컨 57%, 엿듣기 43%. 커플은 일정(S.plan)에 따라 따로 나온다 */
+ if(!force&&(Math.random()<.57||free.length<2)){if(!free.length)return;const c=pick(free);const q={x:c.x,y:c.stand?c.y:c.y+38},ev={type:'chat',c:[c],x:q.x,y:q.y,on:c.stand,ttl:16,pr:0};c.ev=ev;if(!c.stand)c.path=[q];S.evs.push(ev);return}
+ const type=force?'love':'gossip',used=S.evs.map(e=>e.place),pl=pick(Object.keys(PLACE).filter(k=>!used.includes(k)));
  const a=pick(bro?men:type=='love'?gals:free),b=pick((bro?men:type=='love'?guys:free).filter(c=>c!=a)),p=PLACE[pl],ev={type,bro,c:[a,b],x:p.x,y:p.y,place:pl,on:false,ttl:type=='love'?17:19,pr:0};
- [a,b].forEach((c,i)=>{c.ev=ev;c.path=route(c,{x:p.x+(i?1:-1)*(type=='love'?20:17),y:p.y})});S.evs.push(ev)}
+ [a,b].forEach((c,i)=>{c.ev=ev;c.path=route(c,{x:p.x+(i?1:-1)*(type=='love'?20:17),y:p.y})});S.evs.push(ev);return true}
 function endEv(ev){ev.dead=true;ev.c.forEach(c=>{c.ev=null;if(dist(c,c.home)>5)c.path=dist(c,c.home)<60?[{...c.home}]:route(c,c.home)})}
 /* 커플이 들키면 소리 지르고 둘 다 도망간다 */
 function scatter(ev,cry=['꺅!!','비밀이에요!!']){ev.c.forEach((c,i)=>{c.flee=ev.type=='gossip'?1.8:3.2;c.cry=cry[i];c.talk=null});[880,1320,1100].forEach((f,i)=>tone(f,.18,'square',.05,f*1.4,i*.09));endEv(ev)}
 function finish(ev){S.stories++;sfx.get();const v={chat:R.chat,gossip:R.gossip,love:ev.bro?R.bro:R.love}[ev.type];dopa(v,S.p.x,S.p.y);
  if(ev.type=='love'){S.loves++;const bt=ev.bro?1.7:.95;S.bang=S.bangT=bt;S.bangS=ev.bro?'??!!!!!!':'!!';S.pop.forEach(o=>o.t=-bt);talk(S.p,fill(ev.bro?draw1('b',BRO):draw1('l',LOVE),[],ev.c.map(c=>c.n.replace(' ',''))),4.5,0,bt);scatter(ev);return}endEv(ev)}
 function act(){if(mode!='play')return;const ev=S.evs.filter(e=>e.type=='chat'&&e.on&&!e.tell&&dist(e,S.p)<72).sort((a,b)=>dist(a,S.p)-dist(b,S.p))[0];if(!ev)return;
- if(Math.random()<R.duelRate){startDuel(ev)}else{ev.tell=true;ev.ttl=4.5;S.stories++;sfx.get();dopa(R.chat,S.p.x,S.p.y);talk(ev.c[0],fill(draw1('c',CHAT),[ev.c[0].n.replace(' ','')]),6)}}
-function startDuel(ev){mode='duel';S.duel={ev,c:ev.c[0],v:50,t:-1.5,end:0,acc:0,a:{k:0,n:0},b:{k:0,n:0},fx:[]};$('story').hidden=true;$('act').textContent='연타!';sfx.duel()}
+ if(Math.random()<R.duelRate){startDuel(ev)}else{ev.tell=true;ev.ttl=4.5+R.listen;ev.pr=.001;talk(ev.c[0],fill(draw1('c',CHAT),[ev.c[0].n.replace(' ','')]),6)}}
+function startDuel(ev){mode='duel';S.duel={ev,c:ev.c[0],v:50,t:-1.5,end:0,acc:0,a:{k:0,n:0},b:{k:0,n:0},fx:[]};$('story').hidden=true;stick={x:0,y:0};kn.style.transform='';sfx.duel()}
 function endDuel(win){const d=S.duel;d.end=.01;d.win=win;if(win){S.win++;S.stories++;d.txt=fill(draw1('c',CHAT),[d.c.n.replace(' ','')]);sfx.get()}else{S.lose++;d.txt=draw1('p',PUN);sfx.bad()}}
-function closeDuel(){const d=S.duel;mode='play';$('act').textContent='말걸기';dopa(d.win?R.duelWin:-R.duelLose,S.p.x,S.p.y);talk(d.win?d.c:S.p,d.txt,4,0,.8);endEv(d.ev);S.duel=null;S.imm=Math.max(S.imm,1.5)}
+function closeDuel(){const d=S.duel;mode='play';dopa(d.win?R.duelWin:-R.duelLose,S.p.x,S.p.y);talk(d.win?d.c:S.p,d.txt,4,0,.8);endEv(d.ev);S.duel=null;S.imm=Math.max(S.imm,1.5)}
 /* 한 번 밀 때마다 몸이 튀어나가고 머리 위로 글자가 튄다 */
 function smack(m,s,side){m.k=1;m.n++;S.duel.fx.push({s,side,t:0,x:rnd(-130,130),r:rnd(-.28,.28),z:rnd(40,58)})}
 function press(){const d=S.duel;if(!d)return;if(d.end){if(d.end>1)closeDuel();return}if(d.t<0)return;d.v+=R.press;smack(d.a,'잼얘!',-1);shake=6;sfx.hit()}
 const LINE={boss:[()=>'(째릿),,,',()=>name+' 대리님?',()=>'잠깐 저 좀 보시죠.'],chair:[()=>'자네, 지금 뭐 하나?']};
 function caught(b){const ch=b.who=='chair';if(!ch)S.hits++;S.cut={b,t:0,n:ch?3:S.hits,s:LINE[b.who][ch?0:S.hits-1]()};b.sus=0;mode='cut';$('story').hidden=true;shake=14;sfx.caught()}
-function over(k){mode='end';const q=Math.round(qual()),wk=Math.floor(S.work),e={
+function over(k){mode='end';layout();const q=Math.round(qual()),wk=Math.floor(S.work),e={
  chair:['회장님께 걸렸다','회장님은 경고가 없습니다. 짐은 택배로 보내 드리겠습니다.','angry'],
  hits:['딱 걸렸다','하루에 세 번이나 걸렸습니다. 오늘 퇴근은 면담 다음입니다.','angry'],
  work:['오늘 뭐 한 거야!','업무량을 '+wk+'%밖에 못 채웠습니다. 도파민은 넘쳤네요.','angry'],
  qual:['이게 보고서야?','일은 다 했지만 영감이 하나도 없습니다. 도파민 없이 쓴 보고서는 티가 납니다.','angry'],
  win:[q>=85&&S.gain>=190?'전설의 월급 루팡':q>=70?'영감 넘치는 칼퇴':'무난한 칼퇴','보고서도 통과, 잼컨도 '+S.stories+'개. 내일도 오늘처럼만 놀자.','joy']}[k];
  const sc=score(),won=k=='win';if(won&&S.early){e[0]='조기퇴근 성공!';e[1]=nowText()+'에 유유히 퇴근했습니다. 이게 바로 진정한 월급 루팡.'}
- $('sc').textContent=won?sc.all.toLocaleString()+'점':'0점';$('scs').textContent=won&&sc.e?'조기퇴근 보너스 +'+sc.e.toLocaleString()+'점 포함':won?'':'칼퇴해야 점수를 받아요';$('et').textContent=e[0];$('es').textContent=e[1];
- $('ed').innerHTML=[['업무량',wk+'%'],['보고서 질',q+'점'],['들은 이야기',S.stories+'개'],['눈빛 대결',S.win+'승 '+S.lose+'패'],['들킨 횟수',S.hits+'번'],['번 도파민',S.gain],['사내연애 목격',S.loves+'번'],['보너스 봉급',S.pay+'만원']].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
- portrait(k=='win'?LOOK.me:S.cut&&(k=='hits'||k=='chair')?S.cut.b.look:LOOK.boss,e[2],k=='win'?'joy':'red');
- $('story').hidden=true;$('end').hidden=false;last1={k,sc:won?sc.all:0};$('res').hidden=false;$('neg').hidden=true;$('nego').disabled=true;setTimeout(()=>{$('nego').disabled=false;$('nego').focus({preventScroll:true})},900);k=='win'?sfx.get():sfx.bad()}
-function sees(b,block=sight){if(!b.on)return false;const d=dist(b,S.p);if(d>175)return false;let a=Math.atan2(S.p.y-b.y,S.p.x-b.x)-b.ang;a=Math.atan2(Math.sin(a),Math.cos(a));return(Math.abs(a)<.55||d<26)&&clear(b,S.p,block)}
+ $('sc').textContent=won?sc.all.toLocaleString()+'점':'0점';$('scs').textContent=won&&sc.e?'조기퇴근 보너스 +'+sc.e.toLocaleString()+'점 포함':won?'':'';$('et').textContent=e[0];$('es').textContent=e[1];
+ $('ed').innerHTML=[['업무량',wk+'%'],['보고서 퀄리티',q+'점'],['들은 이야기',S.stories+'개'],['눈빛 대결',S.win+'승 '+S.lose+'패'],['들킨 횟수',S.hits+'번'],['번 도파민',S.gain],['사내연애 목격',S.loves+'번'],['보너스 봉급',S.pay+'만원']].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+ $('story').hidden=true;$('end').hidden=false;last1={k,sc:won?sc.all:0};negotiate()}
+function sees(b,block=sight){if(!b.on)return false;const d=dist(b,S.p);if(d>R.sight)return false;let a=Math.atan2(S.p.y-b.y,S.p.x-b.x)-b.ang;a=Math.atan2(Math.sin(a),Math.cos(a));return(Math.abs(a)<.55||d<26)&&clear(b,S.p,block)}
 function guard(b,dt){if(!b.on)return;let a=b.want-b.ang;a=Math.atan2(Math.sin(a),Math.cos(a));b.ang+=cl(a,-3.4*dt,3.4*dt);
  if(b.wait>0){b.wait-=dt;if(b.wait<b.turn){b.want+=pick([-1.3,1.3]);b.turn-=.9}}
  else if(walkTo(b,(b.who=='boss'?58:52)+S.t/R.day*20,dt)){
@@ -272,22 +365,32 @@ function guard(b,dt){if(!b.on)return;let a=b.want-b.ang;a=Math.atan2(Math.sin(a)
   else{const ks=Object.keys(N).filter(k=>k!='r'&&dist(N[k],b)>140),k=b.who=='boss'&&S.working&&Math.random()<.3?pick(['e3','f3','e2','f2']):Math.random()<.68?pick(ks.filter(k=>/\d/.test(k)||'abcdefgh'.includes(k))):pick(ks);b.path=route(b,N[k])}
   b.wait=rnd(.7,2);b.turn=b.wait-.5}
  if(sees(b)&&!seated()&&S.imm<=0)caught(b)}
+/* 마우스 커서가 가리키는 바닥 쪽으로 걷는다. 커서가 캐릭터 가까이에 있으면 멈춘다 */
+let ms=null;const ray=new THREE.Raycaster(),flr=new THREE.Plane(new THREE.Vector3(0,1,0),-.45),hitP=new THREE.Vector3(),NOGO={x:0,y:0};
+function follow(p){if(!ms||keys.L||keys.R||keys.U||keys.D)return NOGO;const r=cv.getBoundingClientRect();ray.setFromCamera({x:(ms.x-r.left)/r.width*2-1,y:1-(ms.y-r.top)/r.height*2},cam);if(!ray.ray.intersectPlane(flr,hitP))return NOGO;
+ let q={x:(hitP.x+16)*U,y:(hitP.z+9)*U};if(dist(q,SEAT)<46&&dist(p,SEAT)<110){if(seated())return NOGO;q=SEAT}/* 내 자리 근처를 가리키면 의자에 앉는다 */
+ const d=dist(q,p);if(d<(q==SEAT?4:20))return NOGO;const k=Math.min(1,Math.max(.3,d/55));return{x:(q.x-p.x)/d*k,y:(q.y-p.y)/d*k}}
 function update(dt){T+=dt;shake=Math.max(0,shake-dt*30);
  if(mode=='duel'){const d=S.duel;for(const m of[d.a,d.b])m.k*=Math.exp(-dt*8);for(const f of d.fx)f.t+=dt;d.fx=d.fx.filter(f=>f.t<.6);if(d.end){d.end+=dt;if(d.end>4)closeDuel();return}d.t+=dt;if(d.t>0){d.acc+=(d.c.pow*(.85+.35*Math.sin(d.t*3))+d.t*.9)*dt;while(d.acc>=R.press){d.acc-=R.press;d.v-=R.press;smack(d.b,'님선!',1);shake=Math.max(shake,3);tone(rnd(190,250),.05,'square',.03)}if(d.v>=100)endDuel(true);else if(d.v<=0)endDuel(false)}return}
  if(mode=='cut'){S.cut.t+=dt;if(S.cut.t>1.9){if(S.cut.n>=3)over(S.cut.b.who=='chair'?'chair':'hits');else{mode='play';S.imm=5;S.cut.b.path=[];S.cut.b.want+=Math.PI;S.cut.b.wait=0}}return}
- if(mode=='intro'){const a=S.it;S.it+=dt;if(a<.8&&Math.random()<dt*12)sfx.type();if(a>.9&&a<1.7&&Math.random()<dt*14)sfx.talk();S.p.mv=S.it>3.4;if(S.p.mv){S.p.y=Math.min(664,S.p.y+dt*75);S.p.walk+=dt*10;S.p.ang=Math.PI/2}if(S.it>4.2){S.p.y=664;S.p.ang=Math.PI/2;S.p.mv=false;mode='play';talk(S.p,'보고서 써야 하는데… 뭐 재밌는 거 없나?',4)}return}
+ if(mode=='intro'){const a=S.it;S.it+=dt;if(a<.8&&Math.random()<dt*12)sfx.type();if(a>.9&&a<1.7&&Math.random()<dt*14)sfx.talk();S.p.mv=S.it>3.4;if(S.p.mv){S.p.y=Math.min(664,S.p.y+dt*75);S.p.walk+=dt*10;S.p.ang=Math.PI/2}if(S.it>4.2){S.p.y=664;S.p.ang=Math.PI/2;S.p.mv=false;mode='play';S.brief=6;$('gq').textContent=R.passQ;$('gk').textContent=TCH?'화면을 누르면 시작':'클릭하면 시작';$('goal').hidden=false;sfx.duel()}return}
  if(mode!='play')return;
+ /* 목표 안내가 떠 있는 동안은 시간이 멈춘다 */
+ /* 보고서를 완성한 순간: 큰 글씨를 보여 준 뒤 결과로 넘어간다 */
+ if(S.fin>0){S.fin-=dt;S.p.mv=false;if(S.fin<=0)over(S.good?'win':'qual');return}
+ if(S.brief>0){S.brief-=dt;S.p.mv=false;if(S.brief<=0)briefEnd();return}
  S.t+=dt;S.bang=Math.max(0,(S.bang||0)-dt);S.imm-=dt;music();const p=S.p;if(seated()&&!p.mv){p.x+=(SEAT.x-p.x)*Math.min(1,dt*10);p.y+=(SEAT.y-p.y)*Math.min(1,dt*10)}
- let vx=(keys.R?1:0)-(keys.L?1:0)+stick.x,vy=(keys.D?1:0)-(keys.U?1:0)+stick.y,m=Math.hypot(vx,vy);
+ const fo=follow(p);let vx=(keys.R?1:0)-(keys.L?1:0)+stick.x+fo.x,vy=(keys.D?1:0)-(keys.U?1:0)+stick.y+fo.y,m=Math.hypot(vx,vy);
  if(m>.15){if(m>1){vx/=m;vy/=m}const sp=S.dop<15?125:165,hit=(x,y)=>solid.some(r=>x+12>r.x&&x-12<r.x+r.w&&y+9>r.y&&y-9<r.y+r.h);const nx=p.x+vx*sp*dt;if(!hit(nx,p.y))p.x=nx;const ny=p.y+vy*sp*dt;if(!hit(p.x,ny))p.y=ny;p.walk+=dt*11;p.ang=Math.atan2(vy,vx);p.mv=true}else p.mv=false;
  const wk=seated()&&!p.mv&&S.work<100;S.working=wk;
- if(wk){const a=Math.min(100-S.work,100/R.workSec*dt*(S.dop<15?.6:1));S.work+=a;S.qs+=a*cl(S.dop/60,0,1)*100;if(Math.random()<dt*9)sfx.type();if(S.work>=99.99){S.work=100;S.qs=Math.min(S.qs,10000);talk(S.p,'보고서 끝! 비상계단으로 조기퇴근? 아니면 더 놀까?',5);sfx.get()}}
+ if(wk){const a=Math.min(100-S.work,100/R.workSec*dt*(S.dop<15?.6:1));S.work+=a;S.qs+=a*cl(S.dop/60,0,1)*100;if(Math.random()<dt*9)sfx.type();if(S.work>=99.99){S.work=100;S.qs=Math.min(S.qs,10000);S.early=true;S.fin=2.6;S.good=qual()>=R.passQ;S.working=false;S.saidT=0;$('story').hidden=true;for(const o of[p,...S.crew,S.boss,S.chair])o.talk=null;S.good?sfx.get():sfx.bad();return}}
  S.dop=cl(S.dop-(wk?R.drainWork:R.drain)*dt,0,100);
- S.spawn-=dt;if(S.spawn<0){if(S.evs.filter(e=>e.type!='love').length<3)spawn();S.spawn=rnd(2.6,5)}
+ const due=S.plan[0]&&S.t>=S.plan[0].t;if(due){if(spawn(S.plan[0].type)){S.plan.shift();S.hold=0}else if((S.hold=(S.hold||0)+dt)>1.5){/* 커플 차례인데 다들 바쁘면, 플레이어와 먼 잡담 하나를 일찍 끝낸다 */const e=S.evs.filter(e=>e.type!='love'&&!e.tell&&!e.pr&&dist(e,p)>150)[0];if(e){endEv(e);S.hold=-1.5}}}
+ S.spawn-=dt;if(S.spawn<0&&!due){if(S.evs.filter(e=>e.type!='love').length<3)spawn();S.spawn=rnd(2.6,5)}
  for(const c of S.crew){c.flee=Math.max(0,c.flee-dt);if(c.path.length)walkTo(c,c.flee?215:95,dt)};
  for(const ev of S.evs){if(ev.dead)continue;if(!ev.on){if(ev.c.every(c=>!c.path.length)){ev.on=true}continue}
   ev.ttl-=dt;const d=dist(ev,p);
-  if(ev.type=='chat'){if(ev.tell&&ev.ttl>2.5&&Math.random()<dt*10)sfx.talk()}
+  if(ev.type=='chat'){/* 말을 건 뒤 R.listen초 동안 곁에서 들어야 도파민을 얻는다. 멀어지면 놓친다 */if(ev.tell&&ev.pr>0){if(d>95){talk(ev.c[0],pick(HUH),2.4);tone(300,.18,'triangle',.05,170);endEv(ev);continue}ev.pr+=dt/R.listen;if(ev.pr>=1){ev.pr=0;S.stories++;sfx.get();dopa(R.chat,p.x,p.y)}}if(ev.tell&&ev.ttl>2.5&&Math.random()<dt*10)sfx.talk()}
   else if(ev.type=='love'){if(d<140&&clear(p,ev,wall)){finish(ev);continue}} /* 벽에 안 가리고 눈에 띄면 바로 목격 */
   else if(d<55){scatter(ev,pick([['헉!','다음에 얘기해!'],['쉿!','온다, 온다!'],['어, 어!','일하자, 일!']]));continue} /* 너무 가까우면 도망간다 */
   else if(d<120){if(!ev.pr){const s=draw1('g',GOS);s.forEach((q,i)=>talk(ev.c[i],fill(q,ev.c.map(c=>c.n.replace(' ',''))),6,i?1:-1,i*.6))}ev.pr+=dt/1.2;if(Math.random()<dt*7)sfx.talk();if(ev.pr>=1)finish(ev)}
@@ -298,7 +401,6 @@ function update(dt){T+=dt;shake=Math.max(0,shake-dt*30);
  for(const o of[S.p,...S.crew,S.boss,S.chair])if(o.talk&&(o.talk.t+=dt)>o.talk.d)o.talk=null;
  for(const o of S.pop)o.t+=dt;S.pop=S.pop.filter(o=>o.t<1.5);
  if(S.saidT>0&&(S.saidT-=dt)<=0)$('story').hidden=true;
- if(S.work>=100&&dist(p,EXIT)<40){S.early=true;over(qual()<R.passQ?'qual':'win');return}
  if(S.t>=R.day){S.t=R.day;over(S.work<99.9?'work':qual()<R.passQ?'qual':'win')}}
 
 /* ---------- 도형 ---------- */
@@ -412,7 +514,7 @@ let addSigns;{const sign=(s,x,y,h,a,b,bg,fg,ry=0)=>{const c=document.createEleme
 
 /* 시야, 이벤트 바닥 표시 */
 const CN=30;function coneMesh(){const b=new T3.BufferGeometry();b.setAttribute('position',new T3.BufferAttribute(new Float32Array((CN+2)*3),3));const ix=[];for(let i=1;i<=CN;i++)ix.push(0,i+1,i);b.setIndex(ix);const m=new T3.Mesh(b,new T3.MeshBasicMaterial({color:'#ffe23c',transparent:true,opacity:.5,depthWrite:false,side:T3.DoubleSide}));m.frustumCulled=false;m.renderOrder=1;scene.add(m);return m}
-function coneSet(m,b){m.visible=b.on;if(!b.on)return;const a=m.geometry.attributes.position,put=(i,x,y)=>a.setXYZ(i,x/U-16,.05,y/U-9);put(0,b.x,b.y);for(let i=0;i<=CN;i++){const t=b.ang-.55+i/CN*1.1,cs=Math.cos(t),sn=Math.sin(t);let r=175;if(!clear(b,{x:b.x+cs*r,y:b.y+sn*r},sight)){let lo=0,hi=r;for(let k=0;k<7;k++){const q=(lo+hi)/2;clear(b,{x:b.x+cs*q,y:b.y+sn*q},sight)?lo=q:hi=q}r=lo}put(i+1,b.x+cs*r,b.y+sn*r)}a.needsUpdate=true;const ch=b.who=='chair';m.material.color.set(ch?'#ff0a14':'#ffe23c');m.material.opacity=ch?.66+Math.sin(T*7)*.1:.5}
+function coneSet(m,b){m.visible=b.on;if(!b.on)return;const a=m.geometry.attributes.position,put=(i,x,y)=>a.setXYZ(i,x/U-16,.05,y/U-9);put(0,b.x,b.y);for(let i=0;i<=CN;i++){const t=b.ang-.55+i/CN*1.1,cs=Math.cos(t),sn=Math.sin(t);let r=R.sight;if(!clear(b,{x:b.x+cs*r,y:b.y+sn*r},sight)){let lo=0,hi=r;for(let k=0;k<7;k++){const q=(lo+hi)/2;clear(b,{x:b.x+cs*q,y:b.y+sn*q},sight)?lo=q:hi=q}r=lo}put(i+1,b.x+cs*r,b.y+sn*r)}a.needsUpdate=true;const ch=b.who=='chair';m.material.color.set(ch?'#ff0a14':'#ffe23c');m.material.opacity=ch?.66+Math.sin(T*7)*.1:.5}
 const cones=[coneMesh(),coneMesh()];
 const spots=[0,1,2].map(()=>{const q=new T3.Group(),a=new T3.Mesh(new T3.CircleGeometry(3,40),new T3.MeshBasicMaterial({transparent:true,opacity:.2,depthWrite:false})),b=new T3.Mesh(new T3.RingGeometry(2.86,3,48),new T3.MeshBasicMaterial({transparent:true,opacity:.95,depthWrite:false}));const z=new T3.Mesh(new T3.CircleGeometry(1.375,32),new T3.MeshBasicMaterial({color:'#ef1c24',transparent:true,opacity:.3,depthWrite:false}));z.position.z=.01;q.add(a,b,z);q.rotation.x=-Math.PI/2;q.position.y=.04;q.visible=false;scene.add(q);return q});
 const mark=new T3.Mesh(new T3.RingGeometry(.42,.56,32),new T3.MeshBasicMaterial({color:'#ff2f7e',transparent:true,depthWrite:false}));mark.rotation.x=-Math.PI/2;scene.add(mark);
@@ -439,30 +541,32 @@ function bubble(x,y,s,f,c,size=16){g.font=F(size,1);const a=g.measureText(s).wid
 function ring(x,y,v,c){g.lineWidth=11;g.strokeStyle=K;g.beginPath();g.arc(x,y,20,0,TAU);g.stroke();g.lineWidth=6;g.strokeStyle='#fff';g.stroke();g.strokeStyle=c;g.beginPath();g.arc(x,y,20,-Math.PI/2,-Math.PI/2+v*TAU);g.stroke()}
 /* 여러 줄 말풍선. v가 있으면 아래에 듣기 진행 막대를 그린다 */
 function speech(o,h=2.05){const k=o.talk;if(!k||k.t<0)return false;const q=proj(o.x,o.y,h),w=vw/u,z=17;if(q.x<-20||q.x>w+20||q.y<-20||q.y>vh/u+40)return false;const mx=Math.min(k.side?215:270,w*.62);g.font=F(z,1);const L=[''];for(const a of k.s.split(' ')){const n=L[L.length-1]?L[L.length-1]+' '+a:a;if(g.measureText(n).width>mx&&L[L.length-1])L.push(a);else L[L.length-1]=n}
- const a=Math.max(...L.map(l=>g.measureText(l).width))+26,v=o.ev&&o.ev.pr>0&&!o.ev.dead?cl(o.ev.pr,0,1):0,hh=L.length*23+16+(v?9:0),pp=Math.min(1,k.t*7),top=$('hud').offsetHeight/u+16;let x=cl(q.x+k.side*(a/2-26),a/2+6,w-a/2-6),y=Math.max(q.y-10,top+hh);
+ const a=Math.max(...L.map(l=>g.measureText(l).width))+26,v=o.ev&&o.ev.pr>0&&!o.ev.dead?cl(o.ev.pr,0,1):0,hh=L.length*23+16+(v?9:0),pp=Math.min(1,k.t*7),top=TCH?10:$('hud').offsetHeight/u+16;let x=cl(q.x+k.side*(a/2-26),a/2+6,w-a/2-6),y=Math.max(q.y-10,top+hh);
  g.save();g.translate(q.x,y);g.scale(.6+.4*pp,.6+.4*pp);g.translate(-q.x,-y);rr(g,x-a/2,y-hh,a,hh,12,'#fffaf0',K,3);const tx=cl(q.x,x-a/2+18,x+a/2-18);g.fillStyle='#fffaf0';g.beginPath();g.moveTo(tx-8,y-2);g.lineTo(tx,y+11);g.lineTo(tx+8,y-2);g.stroke();g.fill();g.textAlign='center';g.fillStyle=K;g.font=F(z,1);let left=Math.ceil(k.t*26);L.forEach((l,i)=>{g.fillText(l.slice(0,Math.max(0,left)),x,y-hh+25+i*23);left-=l.length+1});
  if(v){rr(g,x-a/2+12,y-14,a-24,7,3,'#e6dccb');rr(g,x-a/2+12,y-14,Math.max(4,(a-24)*v),7,3,'#ff2f7e')}g.restore();return true}
 const out=(s,x,y,z,c,b='#fffaf0',l=5)=>{g.font=F(z,1);g.lineJoin='round';g.lineWidth=l;g.strokeStyle=b;g.textAlign='center';g.strokeText(s,x,y);g.fillStyle=c;g.fillText(s,x,y)};
 /* 화면 밖에 있으면 가장자리에 방향을 표시한다 */
-function edge(o,h,s,f,c){const q=proj(o.x,o.y,h),w=vw/u,hh=vh/u,t=$('hud').offsetHeight/u+34,bt=$('say').offsetHeight/u+(TCH?150:0)+20;if(q.x>30&&q.x<w-30&&q.y>t&&q.y<hh-20)return q;const cx=w/2,cy=hh/2,a=Math.atan2(q.y-cy,q.x-cx),k=Math.min((w/2-78)/Math.abs(Math.cos(a)||1e-6),((Math.sin(a)<0?cy-t-14:hh-bt-cy))/Math.abs(Math.sin(a)||1e-6)),x=cx+Math.cos(a)*k,y=cy+Math.sin(a)*k;g.font=F(15,1);const m=g.measureText(s).width+18;g.save();g.translate(x+Math.cos(a)*(m/2*Math.abs(Math.cos(a))+17),y+Math.sin(a)*27);g.rotate(a);g.fillStyle=f;g.strokeStyle=K;g.lineWidth=3;g.beginPath();g.moveTo(10,0);g.lineTo(-5,-9);g.lineTo(-5,9);g.closePath();g.fill();g.stroke();g.restore();rr(g,x-m/2,y-14,m,28,14,f,K,3);g.fillStyle=c;g.textAlign='center';g.fillText(s,x,y+5.5);return null}
+function edge(o,h,s,f,c,big=1){const q=proj(o.x,o.y,h),w=vw/u,hh=vh/u,t=(TCH?0:$('hud').offsetHeight/u)+34,bt=$('say').offsetHeight/u+36;if(q.x>30&&q.x<w-30&&q.y>t&&q.y<hh-20)return q;const cx=w/2,cy=hh/2,a=Math.atan2(q.y-cy,q.x-cx),k=Math.min((w/2-78)/Math.abs(Math.cos(a)||1e-6),((Math.sin(a)<0?cy-t-14:hh-bt-cy))/Math.abs(Math.sin(a)||1e-6)),x=cx+Math.cos(a)*k,y=(v=>{const m=$('mm'),r=cv.getBoundingClientRect(),q=m.getBoundingClientRect();return x>(q.left-r.left-80)/u?Math.max(v,(q.bottom-r.top+30)/u):v})(cy+Math.sin(a)*k);g.save();g.translate(x,y);g.scale(big,big);g.translate(-x,-y);g.font=F(15,1);const m=g.measureText(s).width+18;g.save();g.translate(x+Math.cos(a)*(m/2*Math.abs(Math.cos(a))+17),y+Math.sin(a)*27);g.rotate(a);g.fillStyle=f;g.strokeStyle=K;g.lineWidth=3;g.beginPath();g.moveTo(10,0);g.lineTo(-5,-9);g.lineTo(-5,9);g.closePath();g.fill();g.stroke();g.restore();rr(g,x-m/2,y-14,m,28,14,f,K,3);g.fillStyle=c;g.textAlign='center';g.fillText(s,x,y+5.5);g.restore();return null}
+/* 사내연애 힌트: 눈에 잘 띄게 다른 힌트보다 크게, 두근두근 뛰는 분홍 말풍선 */
+function loveHint(ev){const k=1.45+Math.max(0,Math.sin(T*6))*.22;edge(ev,1,'•••','#ff4f93','#fff',k)}
 function labels(){const p=S.p;
  for(const o of[...S.crew,S.boss,S.chair]){const q=proj(o.x,o.y,-.32);out(o.n||(o.who=='boss'?'팀장님':'회장님'),q.x,q.y,15,o.who?'#d3121b':K)}
  if(mode=='play'){
  if(dist(p,SEAT)>=24&&S.work<100){const q=edge(SEAT,1.75,'내 자리','#ffd32a',K);if(q)bubble(q.x,q.y+Math.sin(T*4)*4,'내 자리','#ffd32a',K,16)}
- if(S.work>=100){const q=edge(EXIT,1.9,'퇴근하기','#2fae5f','#fff');if(q)bubble(q.x,q.y+Math.sin(T*4)*4,'퇴근하기','#2fae5f','#fff',19)}
- for(const ev of S.evs){if(!ev.on||ev.tell||ev.type=='love')continue;const lv=ev.type=='love',c=ev.type=='chat',s=lv?'♥ ♥ ♥':c?name+'님!':'속닥속닥',f=lv?'#ff8fb8':'#fffaf0',q=edge(ev,2.35,s,f,K);if(!q)continue;const y=q.y+Math.sin(T*5+ev.x)*3;if(ev.c.some(c=>c.talk&&c.talk.t>=0)){}else if(ev.pr>0)ring(q.x,y-8,cl(ev.pr,0,1),'#ff2f7e');else if(c&&dist(ev,p)<72)bubble(q.x,y,TCH?'버튼 누르기!':'스페이스바!','#ff4f93','#fff',18);else bubble(q.x,y,s,f,K,17)}
+ for(const ev of S.evs){if(!ev.on||ev.tell)continue;if(ev.type=='love'){const f=proj(ev.x,ev.y,1);if(f.x<20||f.x>vw/u-20||f.y<20||f.y>vh/u-20)loveHint(ev);continue}/* 사내연애는 화면 밖에 있을 때만 분홍 힌트 */const lv=ev.type=='love',c=ev.type=='chat',s=lv?'♥ ♥ ♥':c?name+'님!':'속닥속닥',f=lv?'#ff8fb8':'#fffaf0',q=edge(ev,2.35,s,f,K);if(!q)continue;const y=q.y+Math.sin(T*5+ev.x)*3;if(ev.c.some(c=>c.talk&&c.talk.t>=0)){}else if(ev.pr>0)ring(q.x,y-8,cl(ev.pr,0,1),'#ff2f7e');else if(c&&dist(ev,p)<72)bubble(q.x,y,TCH?'버튼 누르기!':'클릭!','#ff4f93','#fff',18);else bubble(q.x,y,s,f,K,17)}
  for(const b of[S.boss,S.chair])if(b.on){const nr=dist(b,p)<460||b.who=='chair',q=nr?edge(b,2.3,b.who=='boss'?'팀장님':'회장님','#e8252b','#fff'):null;if(q&&b.sus>0)bubble(q.x,q.y,'?!','#e8252b','#fff',22+b.sus*14)}
  for(const c of S.crew)if(c.flee){const q=proj(c.x,c.y,2.25);bubble(q.x,q.y,c.cry,'#ff4f93','#fff',20)}
  for(const o of S.crew)if(!o.flee)speech(o);for(const o of[S.boss,S.chair])if(o.on)speech(o);const mine=speech(S.p);if(S.bang>0){const q=proj(p.x,p.y,2.05),k=S.bangT-S.bang,cs=[...S.bangS],n=cs.length,sz=n>2?54:74,gap=sz*.52;cs.forEach((c,i)=>{const t=k-i*.07;if(t<0)return;const z=t<.12?.3+t*9:1.38-Math.min(.38,(t-.12)*3);g.save();g.translate(cl(q.x,n*gap/2+8,vw/u-n*gap/2-8)+(i-(n-1)/2)*gap+Math.sin(k*50+i)*2.5,q.y+Math.sin(k*18+i*.9)*(n>2?5:0));g.rotate((i-(n-1)/2)*.05);g.scale(z,z);out(c,0,0,sz,c=='?'?'#7a3cff':'#ef1c24','#fff',16);g.restore()})}
  if(S.working&&!mine){const q=proj(p.x,p.y,2.1);bubble(q.x,q.y,S.dop<15?'영혼 없음…':S.dop<35?'아무 말 작성 중':'타닥타닥',S.dop<35?'#d5cfc4':'#ffd32a',K,17)}
- if(S.dop<15){g.fillStyle='rgba(70,70,95,.34)';g.fillRect(0,0,vw/u,vh/u);out('도파민이 부족해!',vw/u/2,vh/u*.3+Math.sin(T*9)*3,Math.min(46,vw/u/9),'#e8252b','#fff',10)}}
- if(mode=='intro')out(TCH?'화면을 누르면 건너뛰기':'스페이스바: 건너뛰기',vw/u/2,vh/u-(TCH?165:26),19,'#fffaf0',K,6);
+ if(S.dop<15&&!(S.brief>0||S.fin>0)){g.fillStyle='rgba(70,70,95,.34)';g.fillRect(0,0,vw/u,vh/u);out('도파민이 부족해!',vw/u/2,vh/u*.3+Math.sin(T*9)*3,Math.min(46,vw/u/9),'#e8252b','#fff',10)}}
+ if(mode=='play'&&S.fin>0){const k=2.6-S.fin,w=vw/u,y=vh/u*.3,L=S.good?['보고서 끝!','조기퇴근이다~!!']:['보고서 끝!','근데 퀄리티가…?'],z=Math.min(66,w/7.6),s=k<.15?.3+k*5.6:1.14-Math.min(.14,(k-.15)*1.2);g.save();g.translate(w/2,y);g.scale(s,s);g.rotate(Math.sin(k*9)*.02);out(L[0],0,0,z,'#fff',K,z*.26);out(L[1],0,z*1.2,z,S.good?'#ffd32a':'#ff8fb8',K,z*.26);g.restore()}
+ if(mode=='intro')out(TCH?'화면을 누르면 건너뛰기':'클릭하면 건너뛰기',vw/u/2,vh/u-26,19,'#fffaf0',K,6);
  if(mode=='intro'&&S.it>.9&&S.it<3.4){const q=proj(p.x,p.y,2.15);bubble(q.x,q.y,'아.. 심심한데'.slice(0,Math.ceil((S.it-.9)*9)),'#fffaf0',K,Math.min(30,vw/u/14))}
  for(const o of S.pop){if(o.t<0)continue;g.globalAlpha=1-o.t/1.5;const q=proj(o.x,o.y,2.2);out(o.s,q.x,q.y-14-o.t*46,32,o.c,'#fff',9);g.globalAlpha=1}}
 let mmBg;function mini(){const m=$('mm'),c=m.getContext('2d'),k=m.width/W;if(!mmBg){mmBg=document.createElement('canvas');mmBg.width=m.width;mmBg.height=m.height;const b=mmBg.getContext('2d');b.scale(k,k);b.fillStyle='#fff3dc';b.fillRect(0,0,W,H);b.fillStyle='#e9c79a';furn.forEach(r=>b.fillRect(r.x,r.y,r.w,r.h));b.fillStyle='#ff8fb8';b.fillRect(610,530,170,110);b.fillStyle='#4a3a4e';wall.forEach(r=>b.fillRect(r.x-3,r.y-3,r.w+6,r.h+6))}
  c.setTransform(1,0,0,1,0,0);c.drawImage(mmBg,0,0);c.scale(k,k);const dot=(o,r,f)=>el(c,o.x,o.y,r,r,f,K,6);
- for(const b of[S.boss,S.chair])if(b.on){c.fillStyle='rgba(232,37,43,.45)';c.beginPath();c.moveTo(b.x,b.y);c.arc(b.x,b.y,175,b.ang-.55,b.ang+.55);c.fill();dot(b,24,'#e8252b')}
- for(const e of S.evs)if(e.on&&!e.tell&&e.type!='love'){const q=1+Math.sin(T*6)*.15;dot(e,22*q,e.type=='love'?'#ff2f7e':'#ffd32a')}if(S.work>=100)dot(EXIT,26,'#2fae5f');dot(S.p,24,'#2d7ff0')}
+ for(const b of[S.boss,S.chair])if(b.on){c.fillStyle='rgba(232,37,43,.45)';c.beginPath();c.moveTo(b.x,b.y);c.arc(b.x,b.y,R.sight,b.ang-.55,b.ang+.55);c.fill();dot(b,24,'#e8252b')}
+ for(const e of S.evs)if(e.on&&!e.tell&&e.type!='love'){const q=1+Math.sin(T*6)*.15;dot(e,22*q,e.type=='love'?'#ff2f7e':'#ffd32a')}dot(S.p,24,'#2d7ff0')}
 
 /* ---------- 장면 그리기 ---------- */
 function stageCam(hw){const s=Math.min(vw/1280,vh/720),vis=vh/(s*720)*hw;acam.aspect=vw/vh;acam.position.set(0,1.28,vis/2/Math.tan(12*Math.PI/180));acam.lookAt(0,1.28,0);acam.updateProjectionMatrix();acam.updateMatrixWorld();return s}
@@ -471,6 +575,8 @@ function put(c,x,ry,m,o={}){setMood(c,m);c.G.position.set(x,o.y||0,0);c.G.rotati
 const splitP=[new T3.Plane(new T3.Vector3(-1,0,0),0),new T3.Plane(new T3.Vector3(1,0,0),0)];
 function virt(s){const d=dpr;g.setTransform(s*d,0,0,s*d,(vw-1280*s)/2*d,(vh-720*s)/2*d)}
 function eye(c,q=0){c.G.updateMatrixWorld(true);tmp.set(q*.17,-.02,.45).applyMatrix4(c.head.matrixWorld).project(acam);const s=Math.min(vw/1280,vh/720);return{x:((tmp.x+1)/2*vw-(vw-1280*s)/2)/s,y:((1-tmp.y)/2*vh-(vh-720*s)/2)/s}}
+/* 휴대폰용 큰 안내 글씨 */
+const tap=(s,dx=0)=>{let z=Math.min(vw/9.5,vh/8.5);g.setTransform(dpr,0,0,dpr,0,0);g.font=F(z,1);while(g.measureText(s).width>vw*.88)g.font=F(--z,1);out(s,vw/2+dx,vh>vw?vh*.8:vh-z*.55,z,'#ffd32a',K,z*.24)};
 function duelView(){const d=S.duel,a=star(LOOK.me),b=star(d.c.look),e=d.end,j=e?0:.018,pu=(d.v-50)/50;only([a,b],['pink','yel']);
  bgs.pink.material.clippingPlanes=[splitP[0]];bgs.yel.material.clippingPlanes=[splitP[1]];gl.localClippingEnabled=true;bgs.pink.rotation.z=T*(e?.15:.5);bgs.yel.rotation.z=-T*(e?.15:.5);bgs.pink.position.x=-2;bgs.yel.position.x=2;
  const s=stageCam(2.75),A0=d.a,B0=d.b,go=!e&&d.t>0,bob=go?.03:.012,sz=(m,w)=>1.1+w*.13+m.k*.22;
@@ -481,44 +587,52 @@ function duelView(){const d=S.duel,a=star(LOOK.me),b=star(d.c.look),e=d.end,j=e?
  const x=140,y=48,ww=1000;rr(g,x-6,y-6,ww+12,62,14,K);const v=cl(d.v,0,100)/100;g.save();g.beginPath();g.roundRect(x,y,ww,50,10);g.clip();g.fillStyle='#ffe04a';g.fillRect(x,y,ww,50);g.fillStyle='#ff2f7e';g.fillRect(x,y,ww*v,50);g.fillStyle='rgba(255,255,255,.4)';g.fillRect(x,y+4,ww,12);g.restore();rr(g,x+ww*v-7,y-14,14,78,6,'#fff',K,4);
  const big=(t,X,Y,z,c)=>out(t,X,Y,z,c,K,14);g.font=F(30,1);out(name+' 대리',x+g.measureText(name+' 대리').width/2,y+100,30,'#fff',K,8);g.font=F(30,1);out(d.c.n,x+ww-g.measureText(d.c.n).width/2,y+100,30,'#fff',K,8);
  if(e){big(d.win?'아싸 !!!!':'앗,,,',640,250,58,'#fff');rr(g,150,584,980,112,14,'#fffaf0',K,5);g.textAlign='center';g.fillStyle='#b3134f';g.font=F(23);g.fillText(d.win?d.c.n+(jong(d.c.n)?'이':'가')+' 먼저 털어놓는다':'먼저 말하게 된 '+name+' 대리의 필살 개그',640,618);g.fillStyle=K;let z=30;g.font=F(z,1);while(g.measureText(d.txt).width>930)g.font=F(--z,1);g.fillText(d.txt,640,660);if(!d.win&&e>.9)bubble(1000,205,'…아, 네.','#fffaf0',K,30)}
- else if(d.t<0){out('님선.',970,205,64,'#ffe04a',K,14);big('먼저 말하면 진다',640,668,58,'#ffd32a')}else{for(const f of d.fx){const h=eye(f.side<0?a:b),p=f.t/.6;g.save();g.globalAlpha=1-Math.max(0,p-.55)/.45;g.translate(h.x+f.side*80+f.x*(1+p*.4),Math.max(150,h.y-165)-p*62+18);g.rotate(f.r);const q=f.t<.09?.6+f.t*7:1.23-p*.25;g.scale(q,q);out(f.s,0,0,f.z,f.side<0?'#fff':'#ffe04a',K,13);g.restore()}big(TCH?'버튼 연타!':'스페이스바 연타!',640+Math.sin(T*22)*5,668,62,'#ffd32a')}}
+ else if(d.t<0){out('님선.',970,205,64,'#ffe04a',K,14);TCH?tap('연타해서 눈치게임 승리!'):big('연타해서 눈치게임 승리!',640,668,58,'#ffd32a')}else{for(const f of d.fx){const h=eye(f.side<0?a:b),p=f.t/.6;g.save();g.globalAlpha=1-Math.max(0,p-.55)/.45;g.translate(h.x+f.side*80+f.x*(1+p*.4),Math.max(150,h.y-165)-p*62+18);g.rotate(f.r);const q=f.t<.09?.6+f.t*7:1.23-p*.25;g.scale(q,q);out(f.s,0,0,f.z,f.side<0?'#fff':'#ffe04a',K,13);g.restore()}TCH?tap('화면을 연타하세요!',Math.sin(T*22)*3):big('클릭 연타!',640+Math.sin(T*22)*5,668,62,'#ffd32a')}}
 function cutView(){const c=S.cut,b=star(c.b.look),t=Math.min(1,c.t*5),end=c.n>=3;only([b],['red']);bgs.red.rotation.z=T*.3;bgs.red.position.x=-1.4;const s=stageCam(2.3-c.t*.12);put(b,-3.6+t*2.35,.32,end?'angry':'glare',{s:1.2,y:-.2,lean:.12,nod:.05,arm:end?-1.5:0});gl.render(arena,acam);virt(s);
- let z=84;g.font=F(z,1);while(g.measureText(c.s).width>640)g.font=F(--z,1);out(c.s,880,370,z,'#fff',K,17);out(c.b.who=='chair'?'회장님은 한 번이면 끝이다.':end?'세 번째. 끝났다.':'경고 '+c.n+' / 3',880,445,32,'#ffd32a',K,9)}
+ const msg=c.b.who=='chair'?'놀기만 하는 놈은 해고일세.':end?'세 번째. 끝났다.':'경고 '+c.n+' / 3';
+ if(TCH&&vh>vw){/* 휴대폰 세로: 글씨를 화면 크기에 맞춰 크게 */g.setTransform(dpr,0,0,dpr,0,0);let z=vw/7;g.font=F(z,1);while(g.measureText(c.s).width>vw*.86)g.font=F(--z,1);out(c.s,vw/2,vh*.2,z,'#fff',K,z*.2);out(msg,vw/2,vh*.2+z*.7+vw/14,vw/15,'#ffd32a',K,vw/60);return}
+ let z=84;g.font=F(z,1);while(g.measureText(c.s).width>640)g.font=F(--z,1);out(c.s,880,370,z,'#fff',K,17);out(msg,880,445,32,'#ffd32a',K,9)}
 function portrait(L,m,bg){const c=star(L);only([c],[bg]);bgs[bg].position.x=0;bgs[bg].rotation.z=0;const s=stageCam(2.3);put(c,0,.12,m,{s:1.15,y:-.12,arm:m=='joy'?-2.8:-.4});gl.render(arena,acam);const q=s*690*gl.getPixelRatio(),e=gl.domElement;$('face').getContext('2d').drawImage(e,(e.width-q)/2,(e.height-q)/2,q,q,0,0,600,600)}
-function render(dt=0){if(!S)return;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);$('mm').hidden=mode!='play';$('pay').hidden=mode!='play'||!S.pay;$('pay').textContent='보너스 '+S.pay+'만원';$('hud').style.visibility=mode=='play'?'':'hidden';
+function render(dt=0){if(!S)return;layout();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);$('mm').hidden=mode!='play'&&mode!='intro';$('pay').hidden=mode!='play'||!S.pay;$('pay').textContent='보너스 '+S.pay+'만원';
  if(mode=='duel')return duelView();if(mode=='cut')return cutView();if(mode=='end')return;
  actors.forEach(c=>c.G.visible=false);const p=S.p,sit=mode=='intro'?S.it<3.2:seated()&&!p.mv;
- pose(actor(p),p,{mood:mode=='intro'?(S.it<3?'dead':''):S.dop<15?'dead':S.dop>75?'joy':'',mv:p.mv,sit,ang:sit?-Math.PI/2:p.ang,type:S.working||mode=='intro'&&S.it<.8,dt});if(mode=='intro'&&S.it<3){const c=actor(p);c.head.rotation.y=cl(S.it-.7,0,1)*-.95;c.head.rotation.x=-.1}else actor(p).head.rotation.y=0;
+ pose(actor(p),p,{mood:mode=='intro'?(S.it<3?'dead':''):S.fin>0?(S.good?'joy':'sad'):S.dop<15?'dead':S.dop>75?'joy':'',mv:p.mv,sit,ang:sit?-Math.PI/2:p.ang,type:S.working||mode=='intro'&&S.it<.8,dt});if(mode=='intro'&&S.it<3){const c=actor(p);c.head.rotation.y=cl(S.it-.7,0,1)*-.95;c.head.rotation.x=-.1}else actor(p).head.rotation.y=0;
  actor(p).G.visible=!(S.imm>0&&mode=='play'&&(T*8|0)%2);mark.position.copy(V(p.x,p.y,.045));mark.visible=mode=='play';
  for(const c of S.crew){const mv=c.path.length>0,ev=c.ev&&c.ev.on?c.ev:null,home=!mv&&!c.ev&&dist(c,c.home)<4;let a=mv?c.want:null;if(ev)a=ev.type=='chat'?(dist(c,p)<170?Math.atan2(p.y-c.y,p.x-c.x):Math.PI/2):ev.type=='love'?(ev.c[0]==c?0:Math.PI):(ev.c[0]==c?.5:Math.PI-.5);else if(home)a=c.stand?0:-Math.PI/2;pose(actor(c),c,{mood:c.flee?'duel':ev?'joy':'dead',mv,sit:home&&!c.stand,ang:a,type:home,dt});const m=actor(c);if(c.flee)m.arms.forEach(q=>q.rotation.x=-2.7+Math.sin(T*30)*.2);else if(ev&&ev.type=='love'){const z=Math.max(0,Math.sin(T*2.6));m.bodyG.rotation.x=.17*z;m.head.rotation.x=-.05;m.arms.forEach(q=>q.rotation.x=-.9)}}
  for(const b of[S.boss,S.chair])pose(actor(b),b,{mood:b.who=='chair'&&!b.on?'':b.sus>0?'angry':'glare',mv:b.on&&b.wait<=0&&b.path.length>0,ang:b.ang,dt});
  coneSet(cones[0],S.boss);coneSet(cones[1],S.chair);const es=S.evs.filter(e=>e.on&&e.type=='gossip');spots.forEach((q,i)=>{const e=es[i];q.visible=!!e;if(!e)return;const v=V(e.x,e.y,.04);q.position.copy(v);const c=e.type=='love'?'#ff2f7e':'#fffaf0';q.children.slice(0,2).forEach(m=>m.material.color.set(c));q.scale.setScalar(1+Math.sin(T*4)*.015)});
- camera(dt);gl.render(scene,cam);g.setTransform(u*dpr,0,0,u*dpr,0,0);labels();if(mode=='play')mini()}
+ camera(dt);gl.render(scene,cam);g.setTransform(u*dpr,0,0,u*dpr,0,0);labels();mini()}
 function hud(){const m=540*S.t/R.day,h=9+(m/60|0),q=Math.round(qual());$('clock').textContent=String(h).padStart(2,'0')+':'+String((m%60)/10|0)+'0';$('wt').textContent=Math.floor(S.work)+'%';$('wb').style.width=S.work+'%';$('dt').textContent=Math.round(S.dop);$('db').style.clipPath='inset(0 '+(100-S.dop)+'% 0 0)';$('qt').textContent=q;$('qb').style.width=q+'%';[...$('warn').children].forEach((e,i)=>e.className=i<S.hits?'on':'')}
-let maxR=2;function fit(){vw=innerWidth;vh=innerHeight;dpr=Math.min(maxR,devicePixelRatio||1);gl.setPixelRatio(dpr);gl.setSize(vw,vh,false);cv.width=vw*dpr;cv.height=vh*dpr;u=cl(vw/1050,.82,1.35);cam.aspect=vw/vh;cam.updateProjectionMatrix()}
+let wide=false;function layout(){const v=mode=='duel'||mode=='cut'||mode=='end'||!TCH&&mode=='intro';if(v!=wide){wide=v;document.body.classList.toggle('full',v);fit()}}
+let maxR=2;function fit(){vw=cv.clientWidth;vh=cv.clientHeight;dpr=Math.min(maxR,devicePixelRatio||1);gl.setPixelRatio(dpr);gl.setSize(vw,vh,false);cv.width=vw*dpr;cv.height=vh*dpr;u=TCH?cl(vw/760,.82,1.6):cl(vw/1050,.82,1.35);cam.aspect=vw/vh;cam.updateProjectionMatrix()}
 let menu=false,last=0,paused=false,slow=0;function loop(t){const raw=(t-last)/1000||0,dt=Math.min(.05,raw);last=t;if(!paused&&!menu&&S&&mode!='title'&&mode!='end'){update(dt);hud();render(dt);
  slow=raw>.034?slow+1:Math.max(0,slow-2);if(slow>70){slow=0;if(maxR>1){maxR=1;fit()}else if(gl.shadowMap.enabled){gl.shadowMap.enabled=false;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}}}requestAnimationFrame(loop)}
 /* ---------- 조작 ---------- */
 const KM={ArrowLeft:'L',KeyA:'L',ArrowRight:'R',KeyD:'R',ArrowUp:'U',KeyW:'U',ArrowDown:'D',KeyS:'D'};
-const go=()=>mode=='intro'?(S.it=9):mode=='duel'?press():act();
+const briefEnd=()=>{S.brief=0;$('goal').hidden=true;talk(S.p,'보고서 써야 하는데… 뭐 재밌는 거 없나?',4)};
+const go=()=>S.fin>0?0:S.brief>0?(S.brief<5.6&&briefEnd()):mode=='intro'?(S.it=9):mode=='duel'?press():act();
 /* Esc: 멈춤 메뉴 열고 닫기. 메뉴가 열려 있으면 시간도 멈춘다 */
-const mbs=['mgo','mre','mout'].map($);
+const mbs=['mgo','mre','mout','mhow'].map($);
+/* 게임 방법 창: 첫 화면과 멈춤 메뉴에서 연다 */
+let howFrom=null;const setHow=v=>{if(v)howFrom=document.activeElement;$('how').hidden=!v;(v?$('hx'):howFrom||cv).focus({preventScroll:true})};
+$('hq').textContent=R.passQ;$('hb').addEventListener('click',()=>setHow(true));mbs[3].addEventListener('click',()=>setHow(true));$('hx').addEventListener('click',()=>setHow(false));$('how').addEventListener('click',e=>{if(e.target==$('how'))setHow(false)});
 function setMenu(v){if(v&&(mode=='title'||mode=='end'))return;menu=v;keys={};stick={x:0,y:0};$('menu').hidden=!v;(v?mbs[0]:cv).focus({preventScroll:true})}
 $('stop').addEventListener('click',()=>setMenu(true));mbs[0].addEventListener('click',()=>setMenu(false));
 mbs[1].addEventListener('click',()=>{setMenu(false);begin()});
-mbs[2].addEventListener('click',()=>{setMenu(false);mode='title';shake=0;$('story').hidden=true;$('mm').hidden=$('pay').hidden=true;$('act').textContent='말걸기';$('title').hidden=false;$('on').focus({preventScroll:true})});
-addEventListener('keydown',e=>{if(e.code=='Escape'){if(!e.repeat)setMenu(!menu);return}if(menu){const i=mbs.indexOf(document.activeElement),d=/Down|Right/.test(e.code)?1:/Up|Left/.test(e.code)?-1:e.code=='Tab'?(e.shiftKey?-1:1):0;if(d){e.preventDefault();mbs[(i+d+3)%3].focus()}return}if(mode=='title'||mode=='end')return;if(KM[e.code]){keys[KM[e.code]]=true;e.preventDefault()}if(e.code=='Space'){e.preventDefault();if(!e.repeat)go()}});
+mbs[2].addEventListener('click',()=>{setMenu(false);mode='title';$('goal').hidden=true;shake=0;$('story').hidden=true;$('mm').hidden=$('pay').hidden=true;$('act').textContent='말걸기';$('title').hidden=false;$('on').focus({preventScroll:true})});
+addEventListener('keydown',e=>{if(!$('how').hidden){if(e.code=='Escape'){if(!e.repeat)setHow(false)}else if(e.code=='Tab')e.preventDefault();return}if(e.code=='Escape'){if(!e.repeat)setMenu(!menu);return}if(menu){const i=mbs.indexOf(document.activeElement),d=/Down|Right/.test(e.code)?1:/Up|Left/.test(e.code)?-1:e.code=='Tab'?(e.shiftKey?-1:1):0;if(d){e.preventDefault();mbs[(i+d+mbs.length)%mbs.length].focus()}return}if(mode=='title'||mode=='end')return;if(KM[e.code]){keys[KM[e.code]]=true;e.preventDefault()}if(e.code=='Space'){e.preventDefault();if(!e.repeat)go()}});
 addEventListener('keyup',e=>{if(KM[e.code])keys[KM[e.code]]=false});
-addEventListener('blur',()=>keys={});
+addEventListener('blur',()=>{keys={};ms=null});
 document.addEventListener('visibilitychange',()=>{paused=document.hidden;keys={};if(document.hidden&&S)setMenu(true)});
 $('act').addEventListener('pointerdown',e=>{e.preventDefault();go()});
-cv.addEventListener('pointerdown',()=>{cv.focus({preventScroll:true});if(mode=='duel')press();else if(mode=='intro')go()});
-const sk=$('stick'),kn=sk.firstElementChild,mv=e=>{const r=sk.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/45,y=(e.clientY-r.top-r.height/2)/45,m=Math.hypot(x,y);if(m>1){x/=m;y/=m}stick={x,y};kn.style.transform=`translate(${x*36}px,${y*36}px)`};
+cv.addEventListener('pointerdown',e=>{cv.focus({preventScroll:true});if(mode=='duel')press();else if(mode=='intro'||S.brief>0||e.pointerType=='mouse'&&e.button==0)go()});
+addEventListener('pointermove',e=>{if(e.pointerType=='mouse')ms=e.target==cv?{x:e.clientX,y:e.clientY}:null});document.documentElement.addEventListener('mouseleave',()=>ms=null);cv.addEventListener('contextmenu',e=>e.preventDefault());
+const sk=$('stick'),kn=sk.firstElementChild,mv=e=>{const r=sk.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width*.36),y=(e.clientY-r.top-r.height/2)/(r.width*.36),m=Math.hypot(x,y);if(m>1){x/=m;y/=m}stick={x,y};kn.style.transform=`translate(${x*r.width*.29}px,${y*r.width*.29}px)`};
 sk.addEventListener('pointerdown',e=>{sk.setPointerCapture(e.pointerId);mv(e)});sk.addEventListener('pointermove',e=>{if(sk.hasPointerCapture(e.pointerId))mv(e)});for(const n of['pointerup','pointercancel'])sk.addEventListener(n,()=>{stick={x:0,y:0};kn.style.transform=''});
-$('snd').addEventListener('click',()=>{mute=!mute;$('snd').textContent=mute?'소리 끔':'소리 켬';cv.focus({preventScroll:true})});
-function begin(){try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume()}catch{}fresh();keys={};$('title').hidden=$('end').hidden=true;$('story').hidden=true;mode='intro';camReady=false;fit();cv.focus({preventScroll:true})}
+$('snd').addEventListener('click',()=>{mute=!mute;$('snd').classList.toggle('mute',mute);$('snd').setAttribute('aria-label',mute?'소리 켜기':'소리 끄기');cv.focus({preventScroll:true})});
+function begin(){try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume()}catch{}fresh();keys={};$('title').hidden=$('end').hidden=true;$('story').hidden=$('goal').hidden=true;mode='intro';camReady=false;fit();cv.focus({preventScroll:true})}
 $('go').addEventListener('submit',e=>{e.preventDefault();name=$('nm').value.trim()||randName();begin()});
-$('again').addEventListener('click',begin);$('nego').addEventListener('click',negotiate);
+$('again').addEventListener('click',begin);
 /* 기본 이름: 성 + 같은 글자 두 번 */
 const TWIN=['또또','두두','박박','라라','호호','북북','빵빵'],randName=()=>pick(SUR)+pick(TWIN);
 $('nm').value=randName();$('nm').addEventListener('focus',e=>e.target.select());
